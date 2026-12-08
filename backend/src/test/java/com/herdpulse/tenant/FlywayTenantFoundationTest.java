@@ -70,7 +70,7 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("49");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("50");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -78,6 +78,39 @@ class FlywayTenantFoundationTest {
                 Integer.class);
 
         assertThat(tableCount).isEqualTo(43);
+    }
+
+    @Test
+    void appliesTableAndColumnDescriptions() {
+        String tenantTableDescription = jdbc.queryForObject(
+                "select obj_description(to_regclass('public.tenants'), 'pg_class')",
+                String.class);
+        assertThat(tenantTableDescription).contains("Tenant/farm SaaS accounts");
+
+        String tenantIdDescription = jdbc.queryForObject(
+                "select col_description(to_regclass('public.tenants'), "
+                        + "(select attnum from pg_attribute where attrelid = to_regclass('public.tenants') "
+                        + "and attname = 'id'))",
+                String.class);
+        assertThat(tenantIdDescription).contains("primary key");
+
+        Integer missingTableDescriptions = jdbc.queryForObject(
+                "select count(*) from pg_class c "
+                        + "join pg_namespace n on n.oid = c.relnamespace "
+                        + "where n.nspname = 'public' and c.relkind in ('r','p') "
+                        + "and c.relname not like 'flyway_%' and obj_description(c.oid, 'pg_class') is null",
+                Integer.class);
+        assertThat(missingTableDescriptions).isZero();
+
+        Integer missingColumnDescriptions = jdbc.queryForObject(
+                "select count(*) from pg_attribute a "
+                        + "join pg_class c on c.oid = a.attrelid "
+                        + "join pg_namespace n on n.oid = c.relnamespace "
+                        + "where n.nspname = 'public' and c.relkind in ('r','p') "
+                        + "and c.relname not like 'flyway_%' and a.attnum > 0 "
+                        + "and not a.attisdropped and col_description(c.oid, a.attnum) is null",
+                Integer.class);
+        assertThat(missingColumnDescriptions).isZero();
     }
 
     @Test
@@ -878,7 +911,7 @@ class FlywayTenantFoundationTest {
                 String.class);
         assertThat(tenantTables).isGreaterThanOrEqualTo(1);
         assertThat(rlsTables).isGreaterThanOrEqualTo(1);
-        assertThat(flywayVersion).isEqualTo("49");
+        assertThat(flywayVersion).isEqualTo("50");
     }
 
 }
