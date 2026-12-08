@@ -70,14 +70,14 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("38");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("39");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions', 'tenant_users', 'sheds', 'animal_batches', 'animals', 'animal_lineage', 'weight_records', 'health_records', 'vaccinations', 'breeding_records', 'pregnancy_records', 'milk_collection_sessions', 'milk_entries', 'milk_deliveries', 'milk_invoices', 'meat_sales', 'feed_formulations', 'feed_ingredients', 'feed_distribution', 'inventory_categories', 'inventory_units', 'unit_conversions', 'inventory_items', 'inventory_batches', 'inventory_transactions', 'suppliers', 'purchase_orders', 'purchase_invoices', 'customers', 'payment_transactions')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions', 'tenant_users', 'sheds', 'animal_batches', 'animals', 'animal_lineage', 'weight_records', 'health_records', 'vaccinations', 'breeding_records', 'pregnancy_records', 'milk_collection_sessions', 'milk_entries', 'milk_deliveries', 'milk_invoices', 'meat_sales', 'feed_formulations', 'feed_ingredients', 'feed_distribution', 'inventory_categories', 'inventory_units', 'unit_conversions', 'inventory_items', 'inventory_batches', 'inventory_transactions', 'suppliers', 'purchase_orders', 'purchase_invoices', 'customers', 'payment_transactions', 'notifications')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(35);
+        assertThat(tableCount).isEqualTo(36);
     }
 
     @Test
@@ -744,6 +744,19 @@ class FlywayTenantFoundationTest {
         Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'payment_transactions'", Integer.class);
         assertThat(policyCount).isGreaterThanOrEqualTo(1);
         Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'payment_transactions' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr155Notifications() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'notifications' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'notifications'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'notifications'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'notifications' and indexdef like '%(tenant_id%'", Integer.class);
         assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
     }
 
