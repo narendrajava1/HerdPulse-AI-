@@ -55,7 +55,7 @@ Bind users to tenant memberships and status.
 
 ## Definition of Done
 
-- [ ] Migration is committed and runs forward and backward safely.
+- [ ] Flyway migration is immutable, versioned, and applies reproducibly.
 - [ ] Entity mappings and constraints are complete.
 - [ ] Tenant isolation is covered by integration tests.
 - [ ] Indexes support required lookup patterns.

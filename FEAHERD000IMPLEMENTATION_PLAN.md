@@ -242,6 +242,34 @@ s3://herdpulse/{tenantId}/invoices/{invoiceId}.pdf
 
 ## 4. Database Foundation
 
+### Migration Strategy
+
+Use **Flyway** for all PostgreSQL schema migrations. Flyway is selected because the stack is PostgreSQL-specific, SQL-first migrations are easier to review and audit, and Spring Boot provides native migration startup and validation.
+
+Migration location:
+
+```text
+src/main/resources/db/migration/
+  V1__create_tenant_and_identity_tables.sql
+  V2__create_livestock_tables.sql
+  V3__create_milk_and_meat_tables.sql
+  V4__create_feed_and_inventory_tables.sql
+  V5__create_finance_tables.sql
+  V6__create_rls_policies.sql
+  R__seed_local_reference_data.sql
+```
+
+Rules:
+
+- Versioned migrations use `V<version>__<description>.sql` and are immutable after deployment.
+- Repeatable migrations use `R__<description>.sql` for controlled reference data or views.
+- Hibernate must use validation-only mode in production; it must not create or update schema.
+- Flyway validates checksums before application startup.
+- Migrations must include tenant IDs, foreign keys, RLS policies, and indexes as separate reviewable changes.
+- Destructive migrations require an explicit production rollback and backup plan.
+- Migrations run before application traffic; failed migrations must stop startup.
+- Local PostgreSQL and RDS PostgreSQL use the same migration files and Spring profile configuration.
+
 ### Core Tables
 
 - tenants
@@ -818,7 +846,7 @@ Exit criteria:
 - Tenant A cannot read tenant B data
 - Redis/Kafka/S3 isolation verified
 - Subdomain tenant resolution tested
-- Database migration and rollback tested
+- Flyway checksum, forward migration, and recovery procedure tested
 
 ### Phase 2: Livestock, Inventory, and Configurable Engines — Weeks 4–6
 

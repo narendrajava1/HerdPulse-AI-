@@ -151,7 +151,7 @@ This folder contains **165** small, implementation-ready user stories generated 
 
 | ID | Epic | User Story | Priority | File |
 |---|---|---|---|---|
-| FHR-117 | Database Foundation | Set up database migration tooling | Must have | [`FHR-117-set-up-database-migration-tooling.md`](./database_foundation/FHR-117-set-up-database-migration-tooling.md) |
+| FHR-117 | Database Foundation | Set up Flyway database migration tooling | Must have | [`FHR-117-set-up-database-migration-tooling.md`](./database_foundation/FHR-117-set-up-database-migration-tooling.md) |
 | FHR-118 | Database Foundation | Create tenants table | Must have | [`FHR-118-create-tenants-table.md`](./database_foundation/FHR-118-create-tenants-table.md) |
 | FHR-119 | Database Foundation | Create tenant settings table | Must have | [`FHR-119-create-tenant-settings-table.md`](./database_foundation/FHR-119-create-tenant-settings-table.md) |
 | FHR-120 | Database Foundation | Create subscription plans table | Must have | [`FHR-120-create-subscription-plans-table.md`](./database_foundation/FHR-120-create-subscription-plans-table.md) |

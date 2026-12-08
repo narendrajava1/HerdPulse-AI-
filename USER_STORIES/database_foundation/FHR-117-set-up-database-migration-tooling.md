@@ -1,4 +1,4 @@
-# FHR-117: Set up database migration tooling
+# FHR-117: Set up Flyway database migration tooling
 
 ## Story Metadata
 
@@ -15,24 +15,26 @@
 ## User Story
 
 **As a** platform engineer,
-**I want** to set up database migration tooling,
-**so that** configure versioned schema migrations for all environments.
+**I want** to set up Flyway migration tooling,
+**so that** versioned, auditable PostgreSQL migrations run consistently across local and AWS environments.
 
 ## Description
 
-Configure versioned schema migrations for all environments.
+Configure Flyway for PostgreSQL migrations in all environments.
 
 ## Acceptance Criteria
 
-- [ ] A migration runs repeatably and can be rolled back or reproduced.
+- [ ] A Flyway versioned migration runs repeatably and can be reproduced.
 - [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
 - [ ] Database changes are versioned and repeatable in a fresh environment.
 - [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [ ] The Flyway migration and entity mapping have automated test coverage.
 
 ## Implementation Tasks
 
-- [ ] Configure Flyway or Liquibase and local migration bootstrap
+- [ ] Configure Flyway with PostgreSQL and local migration bootstrap
+- [ ] Configure Flyway migration locations and checksum validation
+- [ ] Configure Hibernate validation mode instead of schema creation
 - [ ] Add foreign-key and index constraints.
 - [ ] Add Hibernate entity and repository mapping.
 - [ ] Add API or seed/bootstrap handling where required.
@@ -55,7 +57,7 @@ Configure versioned schema migrations for all environments.
 
 ## Definition of Done
 
-- [ ] Migration is committed and runs forward and backward safely.
+- [ ] Migration is committed and runs safely and reproducibly forward.
 - [ ] Entity mappings and constraints are complete.
 - [ ] Tenant isolation is covered by integration tests.
 - [ ] Indexes support required lookup patterns.

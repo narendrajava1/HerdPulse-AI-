@@ -128,7 +128,7 @@ flowchart TD
 | API specification | OpenAPI/Swagger | Contract-first REST documentation |
 | Validation | Jakarta Validation | DTO and request validation |
 | Mapping | MapStruct or explicit mappers | Entity/DTO boundary mapping |
-| Database migrations | Flyway or Liquibase | Versioned, auditable schema changes |
+| Database migrations | Flyway | PostgreSQL SQL-first, versioned, auditable schema changes |
 | Caching | Spring Data Redis / RedisTemplate | Tenant-prefixed cache entries |
 | Messaging | Spring Kafka | Kafka producers and consumers |
 | AI orchestration | Spring AI | Prediction service integration and prompts |
@@ -176,7 +176,7 @@ Cognito groups may represent reusable role templates, but tenant authorization m
 | Isolation | `tenant_id` + PostgreSQL RLS | Strict data isolation |
 | ORM | Hibernate 6 / Spring Data JPA | Entity persistence |
 | Configuration storage | PostgreSQL JSONB | Tenant settings and flexible rule payloads |
-| Migration | Flyway or Liquibase | Schema version control |
+| Migration | Flyway | PostgreSQL schema version control |
 | Pooling | HikariCP | Database connection management |
 | Reporting replica | Optional RDS read replica | Heavy report/query isolation |
 | Cache | Redis 7 / Amazon ElastiCache | Tenant dashboards and rate lookups |

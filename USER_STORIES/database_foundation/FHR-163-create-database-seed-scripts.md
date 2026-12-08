@@ -32,7 +32,7 @@ Seed local roles, units, categories, tenants, and test users.
 
 ## Implementation Tasks
 
-- [ ] Create migration seed scripts and Compose bootstrap
+- [ ] Create Flyway repeatable seed migrations and Compose bootstrap
 - [ ] Add foreign-key and index constraints.
 - [ ] Add Hibernate entity and repository mapping.
 - [ ] Add API or seed/bootstrap handling where required.
@@ -55,7 +55,7 @@ Seed local roles, units, categories, tenants, and test users.
 
 ## Definition of Done
 
-- [ ] Migration is committed and runs forward and backward safely.
+- [ ] Flyway migration is immutable, versioned, and applies reproducibly.
 - [ ] Entity mappings and constraints are complete.
 - [ ] Tenant isolation is covered by integration tests.
 - [ ] Indexes support required lookup patterns.

@@ -4,7 +4,7 @@ This epic contains **49** small database setup and schema stories.
 
 ## Stories
 
-- [`FHR-117-set-up-database-migration-tooling.md`](./FHR-117-set-up-database-migration-tooling.md) — Set up database migration tooling
+- [`FHR-117-set-up-database-migration-tooling.md`](./FHR-117-set-up-database-migration-tooling.md) — Set up Flyway database migration tooling
 - [`FHR-118-create-tenants-table.md`](./FHR-118-create-tenants-table.md) — Create tenants table
 - [`FHR-119-create-tenant-settings-table.md`](./FHR-119-create-tenant-settings-table.md) — Create tenant settings table
 - [`FHR-120-create-subscription-plans-table.md`](./FHR-120-create-subscription-plans-table.md) — Create subscription plans table

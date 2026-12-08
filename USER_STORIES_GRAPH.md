@@ -316,7 +316,7 @@ The following groups may proceed simultaneously after their prerequisites pass.
 - [ ] FHR-004 and FHR-005 Cognito is configured.
 - [ ] FHR-010 RDS is private and encrypted.
 - [ ] FHR-014 Docker Compose reaches local parity.
-- [ ] FHR-117 migration tooling and FHR-165 schema checks pass.
+- [ ] FHR-117 Flyway migration tooling and FHR-165 schema checks pass.
 
 ### Core Domain Gate
 

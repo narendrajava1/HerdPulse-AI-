@@ -32,7 +32,7 @@ Verify schema migrations and required tenant columns.
 
 ## Implementation Tasks
 
-- [ ] Create migration and schema validation test
+- [ ] Create Flyway and schema validation test
 - [ ] Add foreign-key and index constraints.
 - [ ] Add Hibernate entity and repository mapping.
 - [ ] Add API or seed/bootstrap handling where required.
@@ -55,7 +55,7 @@ Verify schema migrations and required tenant columns.
 
 ## Definition of Done
 
-- [ ] Migration is committed and runs forward and backward safely.
+- [ ] Flyway migration is immutable, versioned, and applies reproducibly.
 - [ ] Entity mappings and constraints are complete.
 - [ ] Tenant isolation is covered by integration tests.
 - [ ] Indexes support required lookup patterns.
