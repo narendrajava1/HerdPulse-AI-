@@ -4,6 +4,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.0"
+    }
   }
 }
 
@@ -34,6 +38,10 @@ resource "aws_cognito_user_pool" "this" {
   }
 
   mfa_configuration = var.enable_mfa ? "OPTIONAL" : "OFF"
+
+  lambda_config {
+    pre_token_generation = aws_lambda_function.pre_token_generation.arn
+  }
 
   user_attribute_update_settings {
     attributes_require_verification_before_update = ["email"]
@@ -77,6 +85,54 @@ resource "aws_cognito_user_pool" "this" {
   }
 
   tags = local.common_tags
+}
+
+data "archive_file" "pre_token_generation" {
+  type        = "zip"
+  source_file = "${path.module}/lambda/pre_token_generation.py"
+  output_path = "${path.module}/.build/pre_token_generation.zip"
+}
+
+resource "aws_iam_role" "pre_token_generation" {
+  name = "${var.project_name}-${var.environment}-cognito-pre-token"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "lambda.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+
+  tags = local.common_tags
+}
+
+resource "aws_iam_role_policy_attachment" "pre_token_generation_basic" {
+  role       = aws_iam_role.pre_token_generation.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+resource "aws_lambda_function" "pre_token_generation" {
+  function_name = "${var.project_name}-${var.environment}-pre-token"
+  role          = aws_iam_role.pre_token_generation.arn
+  handler       = "pre_token_generation.lambda_handler"
+  runtime       = "python3.12"
+
+  filename         = data.archive_file.pre_token_generation.output_path
+  source_code_hash = data.archive_file.pre_token_generation.output_base64sha256
+
+  tags = local.common_tags
+
+  depends_on = [aws_iam_role_policy_attachment.pre_token_generation_basic]
+}
+
+resource "aws_lambda_permission" "cognito" {
+  statement_id  = "AllowCognitoInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.pre_token_generation.function_name
+  principal     = "cognito-idp.amazonaws.com"
+  source_arn    = aws_cognito_user_pool.this.arn
 }
 
 resource "aws_cognito_user_pool_client" "web" {

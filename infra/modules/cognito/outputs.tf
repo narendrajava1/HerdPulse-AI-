@@ -23,6 +23,11 @@ output "pwa_client_id" {
   value       = aws_cognito_user_pool_client.pwa.id
 }
 
+output "pre_token_lambda_arn" {
+  description = "Pre-token Cognito custom-claims Lambda ARN"
+  value       = aws_lambda_function.pre_token_generation.arn
+}
+
 output "app_client_ids" {
   description = "All Cognito app client IDs"
   value = {
