@@ -10,9 +10,10 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import com.herdpulse.identity.ApplicationUser;
+import com.herdpulse.identity.ApplicationUserService;
+import com.herdpulse.identity.UserStatus;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -54,16 +55,60 @@ class FlywayTenantFoundationTest {
     @Autowired
     TenantSubscriptionService tenantSubscriptionService;
 
+    @Autowired
+    ApplicationUserService applicationUserService;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(2);
+        assertThat(tableCount).isEqualTo(3);
+    }
+
+    @Test
+    void createsDisablesAndActivatesCognitoApplicationUser() {
+        Tenant tenant = tenantService.create("Identity Farm");
+
+        ApplicationUser user = applicationUserService.create(
+                tenant.getId(),
+                "cognito-subject-123",
+                "USER@Example.com",
+                "Farm Worker");
+
+        assertThat(user.getTenant().getId()).isEqualTo(tenant.getId());
+        assertThat(user.getCognitoSubject()).isEqualTo("cognito-subject-123");
+        assertThat(user.getEmail()).isEqualTo("user@example.com");
+        assertThat(user.getStatus()).isEqualTo(UserStatus.ACTIVE);
+
+        ApplicationUser disabled = applicationUserService.disable(user.getId());
+        assertThat(disabled.getStatus()).isEqualTo(UserStatus.DISABLED);
+
+        ApplicationUser activated = applicationUserService.activate(user.getId());
+        assertThat(activated.getStatus()).isEqualTo(UserStatus.ACTIVE);
+    }
+
+    @Test
+    void rejectsDuplicateCognitoSubjectAndEmailWithinTenant() {
+        Tenant tenant = tenantService.create("Identity Duplicate Farm");
+        applicationUserService.create(
+                tenant.getId(), "cognito-subject-456", "worker@example.com", "Worker");
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> applicationUserService.create(
+                                tenant.getId(), "cognito-subject-456", "other@example.com", "Other"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Cognito subject");
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> applicationUserService.create(
+                                tenant.getId(), "cognito-subject-789", "WORKER@example.com", "Other"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("email");
     }
 
     @Test

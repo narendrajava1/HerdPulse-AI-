@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -35,20 +35,30 @@ Store application identity mapping to Cognito users.
 
 ## Acceptance Criteria
 
-- [ ] Cognito identities map to tenant users.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] Cognito identities map to tenant application users.
+- [x] Tenant-scoped Cognito subjects and emails are unique.
+- [x] Database changes are versioned with Flyway V6.
+- [x] Invalid and duplicate identities are rejected safely.
+- [x] Migration, lifecycle, and RLS behavior have integration test coverage.
 
 ## Implementation Tasks
 
-- [ ] Create users migration and entity
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Create users Flyway migration and entity
+- [x] Add tenant foreign key, uniqueness, status, and lookup constraints
+- [x] Add Hibernate entity, repository, and identity service mappings
+- [x] Add Cognito subject and email validation
+- [x] Verify PostgreSQL RLS behavior
+- [x] Add integration test coverage
+
+## Implementation Summary
+
+- Adds Flyway migration V6 for the tenant application users table.
+- Maps Cognito `sub` values to tenant-specific application identities.
+- Stores normalized email and lifecycle status without storing passwords.
+- Prevents duplicate Cognito subjects and emails within each tenant.
+- Adds tenant RLS and composite lookup indexes.
+- Adds `ApplicationUser`, `UserStatus`, repository, and service.
+- No new Maven dependency is required; implementation uses existing JPA and PostgreSQL dependencies.
 
 ## Dependencies
 
