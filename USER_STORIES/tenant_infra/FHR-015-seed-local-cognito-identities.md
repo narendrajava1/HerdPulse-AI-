@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Worker |
 
 ## User Story
@@ -24,19 +24,19 @@ Provide test users for every role in local mode.
 
 ## Acceptance Criteria
 
-- [ ] Local test users can obtain JWTs and tenant context.
+- [x] Local test users can obtain JWTs and tenant context.
 
-- [ ] The operation is restricted to the current authenticated tenant.
+- [x] The operation is restricted to the current authenticated tenant (verified: a JWT tenant plus a mismatched `X-Tenant-ID` returns `403`).
 - [ ] Invalid input returns a clear, testable error.
 - [ ] Successful changes create an auditable record where applicable.
 
 ## Implementation Tasks
 
-- [ ] Create local identity initialization script.
+- [x] Create local identity initialization script.
 
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Add backend validation and authorization (the API validates local JWTs by JWK set and the tenant filter rejects missing or mismatched tenant claims).
+- [ ] Add React UI or API handling (not applicable; no frontend product code exists. The token helper covers local API calls).
+- [x] Add unit and integration coverage.
 
 ## Dependencies
 
@@ -57,3 +57,28 @@ Provide test users for every role in local mode.
 - [ ] Tenant isolation is verified.
 - [ ] Audit behavior and error handling are verified.
 - [ ] UI is responsive and accessible where applicable.
+
+
+## Implementation Summary
+
+Added seven local test identities to
+`infra/local/keycloak/realm-herdpulse.json`: one for every backend `RoleCode`
+plus a second-tenant `FARM_OWNER` used for cross-tenant rejection checks. Each
+identity carries `tenant_id` and `role` user attributes that the realm clients
+map to the same claims Cognito emits.
+
+Added `scripts/local/seed-cognito-identities.sh`, which idempotently reapplies
+the realm users through the Keycloak admin API and verifies that each identity
+can obtain a JWT containing the expected `tenant_id` and `role` claims. Added
+`scripts/local/get-local-token.sh` for printing an access token, and extended the
+local smoke test to seed and verify the identities.
+
+The FHR-014 `local` profile validates local JWTs by JWK set, so these tokens
+work whether the issuer host is `localhost:8180` or `identity:8080`. Unit
+coverage in
+`infra/local/keycloak/identity_seed_test.py` validates the realm clients, PKCE
+configuration, claim mappers, and every seeded identity.
+
+No Maven dependency changed. The identity provider is an OIDC-compatible local
+service (Keycloak) because LocalStack's Cognito API requires a paid license; the
+token contract consumed by the backend is unchanged.

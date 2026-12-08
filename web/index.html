@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HerdPulse local stack</title>
+    <style>
+        :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+        main { width: min(34rem, 90vw); }
+        h1 { margin-bottom: 0.25rem; }
+        p { margin-top: 0; opacity: 0.75; }
+        ul { padding-left: 1.25rem; line-height: 1.8; }
+        code { font-size: 0.95em; }
+        #api-status { font-weight: 600; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>HerdPulse local stack</h1>
+    <p>Local placeholder web container. No product UI exists in this repository yet.</p>
+    <ul>
+        <li>API health: <span id="api-status">checking…</span></li>
+        <li>API: <a href="/actuator/health">/actuator/health</a></li>
+        <li>Identity: <a href="http://localhost:8180/realms/herdpulse">Keycloak realm</a></li>
+        <li>Kafka bootstrap: <code>localhost:9092</code></li>
+        <li>Redis: <code>localhost:6379</code></li>
+        <li>PostgreSQL: <code>localhost:5432</code></li>
+    </ul>
+</main>
+<script>
+    fetch('/actuator/health')
+        .then((response) => response.ok ? response.json() : Promise.reject(response.status))
+        .then((health) => {
+            document.getElementById('api-status').textContent = health.status || 'UP';
+        })
+        .catch(() => {
+            document.getElementById('api-status').textContent = 'unreachable';
+        });
+</script>
+</body>
+</html>

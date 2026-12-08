@@ -1,0 +1,253 @@
+{
+  "realm": "herdpulse",
+  "enabled": true,
+  "displayName": "HerdPulse Local",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 3600,
+  "ssoSessionMaxLifespan": 36000,
+  "clients": [
+    {
+      "clientId": "herdpulse-api",
+      "name": "HerdPulse API (local scripts)",
+      "description": "Public client used by local scripts to obtain JWTs with the Cognito-compatible claim set.",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "role",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "role",
+            "claim.name": "role",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "herdpulse-web",
+      "name": "HerdPulse Web (local)",
+      "description": "Public browser client for the local web container using Authorization Code + PKCE.",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000",
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "tenant_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "role",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "role",
+            "claim.name": "role",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "superadmin@herdpulse.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "superadmin@herdpulse.local",
+      "firstName": "Sam",
+      "lastName": "Superadmin",
+      "attributes": {
+        "tenant_id": ["11111111-1111-1111-1111-111111111111"],
+        "role": ["SUPER_ADMIN"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "HerdPulse123!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "owner@herdpulse.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "owner@herdpulse.local",
+      "firstName": "Fiona",
+      "lastName": "Owner",
+      "attributes": {
+        "tenant_id": ["11111111-1111-1111-1111-111111111111"],
+        "role": ["FARM_OWNER"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "HerdPulse123!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "shed.supervisor@herdpulse.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "shed.supervisor@herdpulse.local",
+      "firstName": "Shed",
+      "lastName": "Supervisor",
+      "attributes": {
+        "tenant_id": ["11111111-1111-1111-1111-111111111111"],
+        "role": ["SHED_SUPERVISOR"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "HerdPulse123!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "veterinarian@herdpulse.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "veterinarian@herdpulse.local",
+      "firstName": "Vera",
+      "lastName": "Veterinarian",
+      "attributes": {
+        "tenant_id": ["11111111-1111-1111-1111-111111111111"],
+        "role": ["VETERINARIAN"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "HerdPulse123!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "accountant@herdpulse.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "accountant@herdpulse.local",
+      "firstName": "Asha",
+      "lastName": "Accountant",
+      "attributes": {
+        "tenant_id": ["11111111-1111-1111-1111-111111111111"],
+        "role": ["ACCOUNTANT"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "HerdPulse123!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "worker@herdpulse.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "worker@herdpulse.local",
+      "firstName": "Will",
+      "lastName": "Worker",
+      "attributes": {
+        "tenant_id": ["11111111-1111-1111-1111-111111111111"],
+        "role": ["FARM_WORKER"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "HerdPulse123!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "other.tenant@herdpulse.local",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "other.tenant@herdpulse.local",
+      "firstName": "Owen",
+      "lastName": "Othertenant",
+      "attributes": {
+        "tenant_id": ["22222222-2222-2222-2222-222222222222"],
+        "role": ["FARM_OWNER"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "HerdPulse123!",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}
