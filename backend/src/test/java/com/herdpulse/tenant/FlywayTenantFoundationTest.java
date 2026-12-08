@@ -1,0 +1,84 @@
+package com.herdpulse.tenant;
+
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+@Testcontainers
+class FlywayTenantFoundationTest {
+
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
+            .withDatabaseName("herdpulse_test")
+            .withUsername("herdpulse")
+            .withPassword("herdpulse");
+
+    @DynamicPropertySource
+    static void databaseProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Autowired
+    Flyway flyway;
+
+    @Test
+    void appliesFlywayMigrationAndCreatesTenantFoundation() {
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
+
+        Integer tableCount = jdbc.queryForObject(
+                "select count(*) from information_schema.tables "
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings')",
+                Integer.class);
+
+        assertThat(tableCount).isEqualTo(2);
+    }
+
+    @Test
+    void tenantPoliciesPreventCrossTenantRows() {
+        UUID tenantA = UUID.randomUUID();
+        UUID tenantB = UUID.randomUUID();
+
+        jdbc.update("insert into tenants(id, name) values (?, ?)", tenantA, "Tenant A");
+        jdbc.update("insert into tenants(id, name) values (?, ?)", tenantB, "Tenant B");
+
+        Integer visible = jdbc.execute((java.sql.Connection connection) -> {
+            try (java.sql.Statement statement = connection.createStatement()) {
+                statement.execute("set role herdpulse_app");
+                statement.execute("select set_config('app.tenant_id', '" + tenantA + "', false)");
+
+                try (java.sql.ResultSet result = statement.executeQuery("select count(*) from tenants")) {
+                    result.next();
+                    int visibleCount = result.getInt(1);
+
+                    try (java.sql.ResultSet crossTenant = statement.executeQuery(
+                            "select count(*) from tenants where id = '" + tenantB + "'::uuid")) {
+                        crossTenant.next();
+                        assertThat(crossTenant.getInt(1)).isZero();
+                    }
+                    return visibleCount;
+                } finally {
+                    statement.execute("reset role");
+                }
+            }
+        });
+
+        assertThat(visible).isEqualTo(1);
+    }
+}

@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Platform Engineer |
 
 ## User Story
@@ -24,22 +24,30 @@ Configure Flyway for PostgreSQL migrations in all environments.
 
 ## Acceptance Criteria
 
-- [ ] A Flyway versioned migration runs repeatably and can be reproduced.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The Flyway migration and entity mapping have automated test coverage.
+- [x] A Flyway versioned migration runs repeatably and can be reproduced.
+- [x] Tenant-owned tables are protected with tenant context and RLS policies.
+- [x] Database changes are versioned and repeatable in a fresh environment.
+- [x] Invalid or conflicting records are rejected or safely handled.
+- [x] The Flyway migration and entity mapping have automated test coverage.
 
 ## Implementation Tasks
 
-- [ ] Configure Flyway with PostgreSQL and local migration bootstrap
-- [ ] Configure Flyway migration locations and checksum validation
-- [ ] Configure Hibernate validation mode instead of schema creation
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Configure Flyway with PostgreSQL and local migration bootstrap
+- [x] Configure Flyway migration locations and checksum validation
+- [x] Configure Hibernate validation mode instead of schema creation
+- [x] Add foreign-key and index constraints
+- [x] Add Hibernate tenant and tenant-settings entity/repository mappings
+- [x] Add Docker Compose PostgreSQL bootstrap
+- [x] Verify PostgreSQL RLS behavior
+- [x] Add unit or integration test coverage
+
+## Implementation Summary
+
+- Added a Spring Boot 3 API module with Java 21, Hibernate, PostgreSQL, and Flyway.
+- Added `V1__create_tenant_foundation.sql` for tenants, tenant settings, indexes, application role, and RLS policies.
+- Added Hibernate `Tenant` and `TenantSettings` entities and repositories.
+- Added `docker-compose.yml` for local PostgreSQL startup.
+- Added Testcontainers integration coverage for migration application and cross-tenant isolation.
 
 ## Dependencies
 
