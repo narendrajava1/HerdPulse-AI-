@@ -38,9 +38,12 @@ class FlywayTenantFoundationTest {
     @Autowired
     Flyway flyway;
 
+    @Autowired
+    TenantService tenantService;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -48,6 +51,33 @@ class FlywayTenantFoundationTest {
                 Integer.class);
 
         assertThat(tableCount).isEqualTo(2);
+    }
+
+    @Test
+    void createsSuspendsActivatesAndSoftDeletesTenant() {
+        Tenant tenant = tenantService.create("  Test   Farm  ");
+
+        assertThat(tenant.getName()).isEqualTo("Test Farm");
+        assertThat(tenant.getStatus()).isEqualTo(TenantStatus.ACTIVE);
+
+        tenantService.suspend(tenant.getId());
+        Tenant suspended = tenantService.activate(tenant.getId());
+        assertThat(suspended.getStatus()).isEqualTo(TenantStatus.ACTIVE);
+
+        tenantService.suspend(tenant.getId());
+        Tenant deleted = tenantService.delete(tenant.getId());
+        assertThat(deleted.getStatus()).isEqualTo(TenantStatus.DELETED);
+        assertThat(deleted.getDeletedAt()).isNotNull();
+    }
+
+    @Test
+    void rejectsDuplicateTenantNames() {
+        tenantService.create("Duplicate Farm");
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> tenantService.create("duplicate farm"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("already exists");
     }
 
     @Test

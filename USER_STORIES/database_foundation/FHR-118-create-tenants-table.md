@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Platform Engineer |
 
 ## User Story
@@ -24,20 +24,28 @@ Store tenant identity and subscription lifecycle.
 
 ## Acceptance Criteria
 
-- [ ] A tenant can be created, disabled, and uniquely identified.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] A tenant can be created, suspended, activated, soft-deleted, and uniquely identified.
+- [x] Duplicate tenant names are rejected case-insensitively.
+- [x] Database changes are versioned and repeatable through Flyway.
+- [x] Invalid and deleted lifecycle transitions are safely handled.
+- [x] Migration and lifecycle entity mapping have integration test coverage.
 
 ## Implementation Tasks
 
-- [ ] Create tenants entity and migration
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Create tenants entity and Flyway migration
+- [x] Add lifecycle timestamps, status constraints, and indexes
+- [x] Add Hibernate entity, repository, and tenant service mappings
+- [x] Add normalized unique tenant-name constraint
+- [x] Verify PostgreSQL RLS behavior
+- [x] Add lifecycle and duplicate-name integration test coverage
+
+## Implementation Summary
+
+- Builds on FHR-117 Flyway foundation and tenant RLS migration.
+- Adds `V2__extend_tenants_lifecycle.sql` with suspended/deleted timestamps and tenant indexes.
+- Adds normalized case-insensitive tenant-name uniqueness.
+- Adds `TenantStatus`, lifecycle transitions, repository lookup, and `TenantService`.
+- No new Maven dependency is required; implementation uses existing Spring Boot, JPA, and PostgreSQL dependencies.
 
 ## Dependencies
 

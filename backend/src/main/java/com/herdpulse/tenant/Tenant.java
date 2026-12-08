@@ -2,6 +2,8 @@ package com.herdpulse.tenant;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.PrePersist;
@@ -19,8 +21,15 @@ public class Tenant {
     @Column(nullable = false, length = 200)
     private String name;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private String status = "ACTIVE";
+    private TenantStatus status = TenantStatus.ACTIVE;
+
+    @Column(name = "suspended_at")
+    private OffsetDateTime suspendedAt;
+
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
@@ -48,6 +57,26 @@ public class Tenant {
         updatedAt = OffsetDateTime.now();
     }
 
+    public void activate(OffsetDateTime timestamp) {
+        status = TenantStatus.ACTIVE;
+        suspendedAt = null;
+        deletedAt = null;
+        updatedAt = timestamp;
+    }
+
+    public void suspend(OffsetDateTime timestamp) {
+        status = TenantStatus.SUSPENDED;
+        suspendedAt = timestamp;
+        updatedAt = timestamp;
+    }
+
+    public void delete(OffsetDateTime timestamp) {
+        status = TenantStatus.DELETED;
+        deletedAt = timestamp;
+        suspendedAt = null;
+        updatedAt = timestamp;
+    }
+
     public UUID getId() {
         return id;
     }
@@ -56,8 +85,16 @@ public class Tenant {
         return name;
     }
 
-    public String getStatus() {
+    public TenantStatus getStatus() {
         return status;
+    }
+
+    public OffsetDateTime getSuspendedAt() {
+        return suspendedAt;
+    }
+
+    public OffsetDateTime getDeletedAt() {
+        return deletedAt;
     }
 
     public OffsetDateTime getCreatedAt() {
