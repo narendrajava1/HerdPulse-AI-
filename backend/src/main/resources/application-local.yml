@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/herdpulse
-    username: herdpulse
-    password: herdpulse
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/herdpulse}
+    username: ${DATABASE_USERNAME:herdpulse}
+    password: ${DATABASE_PASSWORD:herdpulse}
   jpa:
     hibernate:
       ddl-auto: validate
