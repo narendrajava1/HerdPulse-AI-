@@ -13,6 +13,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import com.herdpulse.identity.ApplicationUser;
 import com.herdpulse.identity.ApplicationUserService;
 import com.herdpulse.identity.UserStatus;
+import com.herdpulse.authorization.RoleCode;
+import com.herdpulse.authorization.RoleService;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -58,16 +60,43 @@ class FlywayTenantFoundationTest {
     @Autowired
     ApplicationUserService applicationUserService;
 
+    @Autowired
+    RoleService roleService;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(3);
+        assertThat(tableCount).isEqualTo(4);
+    }
+
+    @Test
+    void seedsAndLookupSystemRoles() {
+        assertThat(roleService.getByCode(RoleCode.SUPER_ADMIN).getName())
+                .isEqualTo("Super Admin");
+        assertThat(roleService.getByCode(RoleCode.FARM_OWNER).getName())
+                .isEqualTo("Farm Owner");
+        assertThat(roleService.getByCode(RoleCode.SHED_SUPERVISOR).getName())
+                .isEqualTo("Shed Supervisor");
+        assertThat(roleService.getByCode(RoleCode.VETERINARIAN).getName())
+                .isEqualTo("Veterinarian");
+        assertThat(roleService.getByCode(RoleCode.ACCOUNTANT).getName())
+                .isEqualTo("Accountant");
+        assertThat(roleService.getByCode(RoleCode.FARM_WORKER).getName())
+                .isEqualTo("Farm Worker");
+    }
+
+    @Test
+    void rejectsDuplicateSystemRoleCode() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> roleService.create(RoleCode.FARM_OWNER, "Duplicate Owner", null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("already exists");
     }
 
     @Test
