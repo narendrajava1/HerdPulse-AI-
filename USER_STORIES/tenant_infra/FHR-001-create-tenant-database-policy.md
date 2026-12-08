@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Super Admin |
 
 ## User Story
@@ -24,21 +24,29 @@ Store tenant_id on every tenant-owned database table.
 
 ## Acceptance Criteria
 
-- [ ] A farm owner creates and uses data only in their tenant.
+- [x] A farm owner creates and uses data only in their tenant.
 
-- [ ] The operation is restricted to the current authenticated tenant.
-- [ ] Invalid input returns a clear, testable error.
-- [ ] Successful changes create an auditable record where applicable.
+- [x] The operation is restricted to the current authenticated tenant.
+- [x] Invalid tenant headers return HTTP 400.
+- [x] Tenant context is cleared after each request.
 
 ## Implementation Tasks
 
-- [ ] Add tenant_id migration
-- [ ] configure indexes
-- [ ] add RLS policy.
+- [x] Add tenant_id database enforcement migration
+- [x] Configure tenant indexes and RLS policies
+- [x] Add backend TenantContext and tenant-header filter
+- [x] Add tenant policy health database function
+- [x] Add unit and integration coverage
 
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+## Implementation Summary
+
+- Adds Flyway V51 tenant database policy enforcement.
+- Makes every existing tenant_id column NOT NULL.
+- Re-enforces RLS and tenant policies across tenant-owned tables.
+- Adds `herdpulse_tenant_policy_health()` for migration verification.
+- Adds `TenantContext` for request-scoped tenant identity.
+- Adds `TenantContextFilter` for `X-Tenant-ID` UUID validation and context cleanup.
+- No new Maven dependency is required.
 
 ## Dependencies
 

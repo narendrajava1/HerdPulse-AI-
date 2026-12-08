@@ -70,7 +70,7 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("50");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("51");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -111,6 +111,34 @@ class FlywayTenantFoundationTest {
                         + "and not a.attisdropped and col_description(c.oid, a.attnum) is null",
                 Integer.class);
         assertThat(missingColumnDescriptions).isZero();
+    }
+
+    @Test
+    void validatesTenantDatabasePolicyHealth() {
+        assertThat(jdbc.queryForObject(
+                "select (herdpulse_tenant_policy_health()->>'tables_missing_rls')::int",
+                Integer.class)).isZero();
+        Integer missingPolicies = jdbc.queryForObject(
+                "select (herdpulse_tenant_policy_health()->>'tables_missing_tenant_policy')::int",
+                Integer.class);
+        String missingPolicyNames = jdbc.queryForObject(
+                "select coalesce(string_agg(c.table_name, ', '), '') "
+                        + "from information_schema.columns c "
+                        + "join pg_class pc on pc.relname = c.table_name "
+                        + "join pg_namespace pn on pn.oid = pc.relnamespace "
+                        + "where c.table_schema = 'public' and pn.nspname = 'public' "
+                        + "and c.column_name = 'tenant_id' "
+                        + "and not pc.relispartition "
+                        + "and c.table_name not like 'flyway_%' "
+                        + "and not exists (select 1 from pg_policies p "
+                        + "where p.schemaname = 'public' and p.tablename = c.table_name)",
+                String.class);
+        assertThat(missingPolicies)
+                .withFailMessage("Tenant tables missing RLS policies: %s", missingPolicyNames)
+                .isZero();
+        assertThat(jdbc.queryForObject(
+                "select (herdpulse_tenant_policy_health()->>'tenant_id_tables')::int",
+                Integer.class)).isGreaterThan(0);
     }
 
     @Test
@@ -911,7 +939,7 @@ class FlywayTenantFoundationTest {
                 String.class);
         assertThat(tenantTables).isGreaterThanOrEqualTo(1);
         assertThat(rlsTables).isGreaterThanOrEqualTo(1);
-        assertThat(flywayVersion).isEqualTo("50");
+        assertThat(flywayVersion).isEqualTo("51");
     }
 
 }
