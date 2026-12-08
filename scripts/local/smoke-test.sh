@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "${SCRIPT_DIR}/../.."
 
 echo "Validating Compose configuration..."
 docker compose config --quiet
@@ -27,4 +28,8 @@ done
 identity_url="http://localhost:${IDENTITY_PORT:-8180}"
 echo "Checking identity discovery at ${identity_url}..."
 curl -fsS "${identity_url}/realms/herdpulse/.well-known/openid-configuration" >/dev/null
+
+echo "Seeding and verifying local identities..."
+IDENTITY_URL="${identity_url}" "${SCRIPT_DIR}/seed-cognito-identities.sh"
+
 echo "Local stack is healthy."
