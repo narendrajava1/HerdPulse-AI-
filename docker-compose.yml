@@ -78,13 +78,13 @@ services:
       context: ./backend
     container_name: herdpulse-api
     environment:
+      SPRING_PROFILES_ACTIVE: local
       DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-herdpulse}
       DATABASE_USERNAME: ${POSTGRES_USER:-herdpulse}
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-herdpulse}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       KAFKA_BOOTSTRAP_SERVERS: redpanda:29092
-      COGNITO_ISSUER_URI: http://identity:8080/realms/herdpulse
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://identity:8080/realms/herdpulse/protocol/openid-connect/certs
     ports:
       - "${API_PORT:-8080}:8080"
