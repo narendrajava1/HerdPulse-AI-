@@ -13,6 +13,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -49,9 +51,12 @@ class FlywayTenantFoundationTest {
     @Autowired
     SubscriptionPlanService subscriptionPlanService;
 
+    @Autowired
+    TenantSubscriptionService tenantSubscriptionService;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("4");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -103,6 +108,45 @@ class FlywayTenantFoundationTest {
                         () -> subscriptionPlanService.create("ENTERPRISE", "Enterprise 2", null, Map.of(), Map.of()))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("already exists");
+    }
+
+    @Test
+    void associatesTenantWithSubscriptionAndTracksHistory() {
+        Tenant tenant = tenantService.create("Subscription Farm");
+        SubscriptionPlan plan = subscriptionPlanService.create(
+                "starter", "Starter", null,
+                Map.of("animals", 100),
+                Map.of("milk", true));
+
+        TenantSubscription subscription = tenantSubscriptionService.associate(
+                tenant.getId(), plan.getId(), TenantSubscriptionStatus.ACTIVE, null);
+
+        assertThat(subscription.getTenant().getId()).isEqualTo(tenant.getId());
+        assertThat(subscription.getPlan().getId()).isEqualTo(plan.getId());
+        assertThat(subscription.getStatus()).isEqualTo(TenantSubscriptionStatus.ACTIVE);
+        assertThat(tenantSubscriptionService.history(tenant.getId())).hasSize(1);
+
+        TenantSubscription paused = tenantSubscriptionService.pause(subscription.getId());
+        assertThat(paused.getStatus()).isEqualTo(TenantSubscriptionStatus.PAUSED);
+
+        TenantSubscription cancelled = tenantSubscriptionService.cancel(subscription.getId());
+        assertThat(cancelled.getStatus()).isEqualTo(TenantSubscriptionStatus.CANCELLED);
+        assertThat(cancelled.getCancelledAt()).isNotNull();
+    }
+
+    @Test
+    void rejectsSecondActiveSubscriptionForTenant() {
+        Tenant tenant = tenantService.create("Single Plan Farm");
+        SubscriptionPlan plan = subscriptionPlanService.create("basic", "Basic", null, Map.of(), Map.of());
+
+        tenantSubscriptionService.associate(
+                tenant.getId(), plan.getId(), TenantSubscriptionStatus.ACTIVE, null);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> tenantSubscriptionService.associate(
+                                tenant.getId(), plan.getId(), TenantSubscriptionStatus.TRIAL, null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("already has an active subscription");
     }
 
     @Test
