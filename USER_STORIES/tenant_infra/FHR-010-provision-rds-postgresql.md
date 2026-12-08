@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Worker |
 
 ## User Story
@@ -32,11 +32,13 @@ Create isolated PostgreSQL infrastructure.
 
 ## Implementation Tasks
 
-- [ ] Create RDS Terraform module and credentials secret.
-
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Create RDS PostgreSQL Terraform module.
+- [x] Add PostgreSQL credentials to Secrets Manager.
+- [x] Configure private subnet placement and ECS security-group ingress.
+- [x] Configure encryption, Multi-AZ, backups, PITR, and CloudWatch exports.
+- [ ] Add backend validation and authorization (Spring application authorization remains application-owned).
+- [ ] Add React UI or API handling (not applicable to database infrastructure).
+- [x] Add Terraform plan coverage for PostgreSQL 16 and recovery settings.
 
 ## Dependencies
 
@@ -57,3 +59,7 @@ Create isolated PostgreSQL infrastructure.
 - [ ] Tenant isolation is verified.
 - [ ] Audit behavior and error handling are verified.
 - [ ] UI is responsive and accessible where applicable.
+
+## Implementation Summary
+
+Added a reusable RDS PostgreSQL 16 module with private placement, ECS-only security-group ingress, gp3 storage encryption, optional customer-managed KMS support, Multi-AZ deployment, 7-day automated backup retention, PITR through RDS backups, CloudWatch log exports, Performance Insights, TLS enforcement, deletion protection, and a generated credentials secret in Secrets Manager.

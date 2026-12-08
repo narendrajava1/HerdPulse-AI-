@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Worker |
 
 ## User Story
@@ -32,11 +32,13 @@ Create a tenant-key-ready Redis cluster.
 
 ## Implementation Tasks
 
-- [ ] Create ElastiCache module and ECS security rules.
-
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Create ElastiCache Redis module.
+- [x] Add ECS security-group ingress on port 6379.
+- [x] Configure private subnets, authentication, encryption, failover, and snapshots.
+- [x] Export primary, reader, secret, and security-group outputs.
+- [ ] Add backend validation and authorization (tenant-key isolation remains application-owned).
+- [ ] Add React UI or API handling (not applicable to cache infrastructure).
+- [x] Add Terraform plan coverage for Redis security settings.
 
 ## Dependencies
 
@@ -57,3 +59,7 @@ Create a tenant-key-ready Redis cluster.
 - [ ] Tenant isolation is verified.
 - [ ] Audit behavior and error handling are verified.
 - [ ] UI is responsive and accessible where applicable.
+
+## Implementation Summary
+
+Added a private ElastiCache Redis 7 replication-group module with ECS-only ingress on port 6379, private subnet placement, auth-token protection, at-rest and in-transit encryption, automatic failover, Multi-AZ clusters, snapshots, and a Secrets Manager secret containing the auth token and endpoints.

@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Worker |
 
 ## User Story
@@ -32,11 +32,13 @@ Create managed Kafka infrastructure.
 
 ## Implementation Tasks
 
-- [ ] Create MSK module and security configuration.
-
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Create Amazon MSK module and security configuration.
+- [x] Configure three brokers across three private subnets.
+- [x] Configure TLS, AWS IAM authentication, KMS encryption, and broker logs.
+- [x] Export TLS and IAM bootstrap broker outputs.
+- [ ] Add backend validation and authorization (tenant event authorization remains application-owned).
+- [ ] Add React UI or API handling (not applicable to messaging infrastructure).
+- [x] Add Terraform plan coverage for broker count and encryption.
 
 ## Dependencies
 
@@ -57,3 +59,7 @@ Create managed Kafka infrastructure.
 - [ ] Tenant isolation is verified.
 - [ ] Audit behavior and error handling are verified.
 - [ ] UI is responsive and accessible where applicable.
+
+## Implementation Summary
+
+Added a private Amazon MSK module with three configurable broker nodes, TLS and AWS IAM authentication, KMS at-rest encryption, in-cluster and client TLS, public-access disablement, ECS-only broker ingress, CloudWatch broker logs, and TLS/IAM bootstrap broker outputs.

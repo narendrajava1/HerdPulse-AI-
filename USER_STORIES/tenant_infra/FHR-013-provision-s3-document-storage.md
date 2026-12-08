@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Worker |
 
 ## User Story
@@ -32,13 +32,12 @@ Create private tenant-partitioned S3 storage.
 
 ## Implementation Tasks
 
-- [ ] Create S3 bucket
-- [ ] encryption
-- [ ] and IAM modules.
-
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Create S3 document bucket and encryption module.
+- [x] Add KMS, versioning, public-access blocking, lifecycle, and bucket policy controls.
+- [x] Add tenant-partition key design and ECS IAM/presigned-URL permissions.
+- [ ] Add backend validation and authorization (tenant claim validation remains application-owned).
+- [ ] Add React UI or API handling (no frontend was invented; API can implement signed URLs).
+- [x] Add Terraform plan coverage for encryption, versioning, lifecycle, and public access.
 
 ## Dependencies
 
@@ -59,3 +58,7 @@ Create private tenant-partitioned S3 storage.
 - [ ] Tenant isolation is verified.
 - [ ] Audit behavior and error handling are verified.
 - [ ] UI is responsive and accessible where applicable.
+
+## Implementation Summary
+
+Added a private tenant-document S3 module with KMS encryption and key rotation, versioning, complete public-access blocking, owner-enforced object ownership, HTTPS/upload encryption policies, lifecycle transitions to STANDARD_IA and Glacier, noncurrent-version expiration, optional ECS task-role object permissions, and tenant key outputs. Presigned upload/download URLs must derive `tenants/<verified-tenant-id>/documents/<object-id>` from authenticated tenant claims rather than client-controlled prefixes.

@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Worker |
 
 ## User Story
@@ -32,14 +32,14 @@ Run the API on ECS Fargate through Terraform.
 
 ## Implementation Tasks
 
-- [ ] Create ECS task
-- [ ] service
-- [ ] ALB
-- [ ] and task-role modules.
-
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Create ECS task and service module.
+- [x] Create public ALB and private ECS task networking.
+- [x] Create task and execution IAM roles.
+- [x] Add Secrets Manager injection and CloudWatch logs.
+- [x] Add Spring Boot Docker image configuration and actuator health check.
+- [ ] Add backend validation and authorization (Spring Security remains application-owned).
+- [ ] Add React UI or API handling (not applicable; no frontend invented).
+- [x] Add Terraform plan coverage for Fargate networking and health checks.
 
 ## Dependencies
 
@@ -60,3 +60,7 @@ Run the API on ECS Fargate through Terraform.
 - [ ] Tenant isolation is verified.
 - [ ] Audit behavior and error handling are verified.
 - [ ] UI is responsive and accessible where applicable.
+
+## Implementation Summary
+
+Added a reusable ECS Fargate module for the Spring Boot API with an application load balancer, private ECS tasks, target health checks on `/actuator/health`, ECR image hosting, task and execution IAM roles, Secrets Manager injection, CloudWatch logging, and Container Insights. Added a multi-stage backend Dockerfile that builds the existing Spring Boot JAR without changing the Maven dependency graph or inventing a frontend.
