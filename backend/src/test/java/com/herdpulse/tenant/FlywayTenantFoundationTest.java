@@ -46,9 +46,12 @@ class FlywayTenantFoundationTest {
     @Autowired
     TenantSettingsService tenantSettingsService;
 
+    @Autowired
+    SubscriptionPlanService subscriptionPlanService;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("3");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("4");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -73,6 +76,33 @@ class FlywayTenantFoundationTest {
         Tenant deleted = tenantService.delete(tenant.getId());
         assertThat(deleted.getStatus()).isEqualTo(TenantStatus.DELETED);
         assertThat(deleted.getDeletedAt()).isNotNull();
+    }
+
+    @Test
+    void createsAndDeactivatesSubscriptionPlan() {
+        SubscriptionPlan plan = subscriptionPlanService.create(
+                "professional",
+                "Professional",
+                "Professional farm plan",
+                Map.of("animals", 500, "users", 25),
+                Map.of("milk", true, "meat", true, "ai", false));
+
+        assertThat(plan.getCode()).isEqualTo("PROFESSIONAL");
+        assertThat(plan.getLimits()).containsEntry("animals", 500);
+        assertThat(plan.getEntitlements()).containsEntry("milk", true);
+
+        SubscriptionPlan deactivated = subscriptionPlanService.deactivate(plan.getId());
+        assertThat(deactivated.isActive()).isFalse();
+    }
+
+    @Test
+    void rejectsDuplicateSubscriptionPlanCodes() {
+        subscriptionPlanService.create("enterprise", "Enterprise", null, Map.of(), Map.of());
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> subscriptionPlanService.create("ENTERPRISE", "Enterprise 2", null, Map.of(), Map.of()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("already exists");
     }
 
     @Test
