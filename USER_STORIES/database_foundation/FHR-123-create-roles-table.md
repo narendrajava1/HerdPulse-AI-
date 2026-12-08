@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -35,20 +35,29 @@ Define system roles such as owner, supervisor, vet, worker, and accountant.
 
 ## Acceptance Criteria
 
-- [ ] Roles can be assigned consistently to users.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] Roles can be assigned consistently to users.
+- [x] Global system roles are seeded and unique.
+- [x] Database changes are versioned with Flyway V7.
+- [x] Invalid and duplicate role codes are rejected safely.
+- [x] Migration and role entity mapping have integration test coverage.
 
 ## Implementation Tasks
 
-- [ ] Create roles migration and seed data
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Create roles Flyway migration and seed data
+- [x] Add unique code, active, and system-role constraints
+- [x] Add Hibernate entity, repository, and role service mappings
+- [x] Add role lookup and duplicate-code validation
+- [x] Verify global role seed behavior
+- [x] Add integration test coverage
+
+## Implementation Summary
+
+- Adds Flyway migration V7 for the global roles lookup table.
+- Seeds Super Admin, Farm Owner, Shed Supervisor, Veterinarian, Accountant, and Farm Worker roles.
+- Stores unique role codes and system-role metadata.
+- Adds Hibernate `Role`, `RoleCode`, repository, and service mappings.
+- Roles are global reusable authorization templates and do not require tenant RLS.
+- No new Maven dependency is required; implementation uses existing JPA and PostgreSQL dependencies.
 
 ## Dependencies
 
