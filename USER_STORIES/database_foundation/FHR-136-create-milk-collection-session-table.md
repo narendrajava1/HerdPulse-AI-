@@ -22,6 +22,17 @@
 
 Store morning or evening milk collection sessions.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `milk_collection_sessions` |
+| Purpose | Store morning or evening milk collection sessions. |
+| Why Required | Defines a tenant collection event for morning or evening milk entry. |
+| Key Columns | `id, tenant_id, session_date, period, shed_id, status` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] A tenant has uniquely identified collection sessions.

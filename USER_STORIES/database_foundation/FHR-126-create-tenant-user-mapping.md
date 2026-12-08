@@ -22,6 +22,17 @@
 
 Bind users to tenant memberships and status.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `tenant_users` |
+| Purpose | Bind users to tenant memberships and status. |
+| Why Required | Defines which users belong to which tenants and what role they have in each tenant. |
+| Key Columns | `tenant_id, user_id, role_id, status` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] A user may belong to approved tenants only.

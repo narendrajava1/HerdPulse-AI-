@@ -22,6 +22,17 @@
 
 Prepare partition or archival strategy for high-volume events.
 
+## Database Design Details
+
+| Item | Description |
+|---|---|
+| Database Area | `database configuration` |
+| Purpose | Prepare partition or archival strategy for high-volume events. |
+| Why Required | Prepare partition or archival strategy for high-volume events. |
+| Key Data | `Configuration columns and indexes depend on the specific rule` |
+| Tenant Isolation | Apply `tenant_id` and RLS wherever tenant-owned data is included; retain no cross-tenant rows. |
+| Change Strategy | Use an immutable Flyway migration or operational database change and validate it in PostgreSQL 16. |
+
 ## Acceptance Criteria
 
 - [ ] High-volume milk, feed, inventory, and audit data scales safely.

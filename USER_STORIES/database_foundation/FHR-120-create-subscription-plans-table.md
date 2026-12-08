@@ -22,6 +22,17 @@
 
 Define available SaaS plans and entitlements.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `subscription_plans` |
+| Purpose | Define available SaaS plans and entitlements. |
+| Why Required | Defines available SaaS plans, limits, pricing-tier features, and entitlement metadata. |
+| Key Columns | `id, code, name, limits, entitlements, active` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [x] Plan records contain limits and feature entitlements.

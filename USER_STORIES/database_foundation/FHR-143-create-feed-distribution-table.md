@@ -22,6 +22,17 @@
 
 Store daily feed issued to sheds or batches.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `feed_distribution` |
+| Purpose | Store daily feed issued to sheds or batches. |
+| Why Required | Records actual feed issued to sheds or batches for cost and inventory analysis. |
+| Key Columns | `id, tenant_id, formulation_id, shed_id, batch_id, quantity, distributed_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Feed issue history supports cost and inventory analysis.

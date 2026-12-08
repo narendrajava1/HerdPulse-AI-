@@ -22,6 +22,17 @@
 
 Store invoice snapshots and monthly billing totals.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `milk_invoices` |
+| Purpose | Store invoice snapshots and monthly billing totals. |
+| Why Required | Stores immutable monthly milk billing totals and invoice snapshots. |
+| Key Columns | `id, tenant_id, customer_id, period_start, period_end, subtotal, tax, total` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Invoices retain rate and quantity snapshots.

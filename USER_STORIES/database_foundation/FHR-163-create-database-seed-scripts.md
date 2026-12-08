@@ -22,6 +22,17 @@
 
 Seed local roles, units, categories, tenants, and test users.
 
+## Database Design Details
+
+| Item | Description |
+|---|---|
+| Database Area | `database infrastructure` |
+| Purpose | Seed local roles, units, categories, tenants, and test users. |
+| Why Required | Seed local roles, units, categories, tenants, and test users. |
+| Key Data | `Infrastructure and seed metadata` |
+| Tenant Isolation | Apply `tenant_id` and RLS wherever tenant-owned data is included; retain no cross-tenant rows. |
+| Change Strategy | Use an immutable Flyway migration or operational database change and validate it in PostgreSQL 16. |
+
 ## Acceptance Criteria
 
 - [ ] A fresh local database is usable without manual setup.

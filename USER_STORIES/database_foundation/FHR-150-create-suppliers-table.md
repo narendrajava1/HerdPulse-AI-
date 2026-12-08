@@ -22,6 +22,17 @@
 
 Store vendor identity and payment details.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `suppliers` |
+| Purpose | Store vendor identity and payment details. |
+| Why Required | Stores vendor master data used in purchases and supplier invoices. |
+| Key Columns | `id, tenant_id, name, phone, email, address, active` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Purchases can reference a validated supplier.

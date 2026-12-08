@@ -22,6 +22,17 @@
 
 Store tenant feed mix definitions.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `feed_formulations` |
+| Purpose | Store tenant feed mix definitions. |
+| Why Required | Stores reusable feed-ration recipes for livestock categories. |
+| Key Columns | `id, tenant_id, name, target_category, dry_matter` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] A formulation can be reused for a category.

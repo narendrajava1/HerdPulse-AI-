@@ -22,6 +22,17 @@
 
 Store tenant identity and subscription lifecycle.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `tenants` |
+| Purpose | Store tenant identity and subscription lifecycle. |
+| Why Required | Stores the identity and lifecycle of every SaaS tenant and is the root entity for tenant isolation. |
+| Key Columns | `id, name, status, suspended_at, deleted_at, created_at, updated_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [x] A tenant can be created, suspended, activated, soft-deleted, and uniquely identified.

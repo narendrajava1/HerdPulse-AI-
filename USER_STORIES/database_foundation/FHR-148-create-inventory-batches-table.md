@@ -22,6 +22,17 @@
 
 Store supplier batches and expiry details.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `inventory_batches` |
+| Purpose | Store supplier batches and expiry details. |
+| Why Required | Tracks supplier-specific lots, expiry dates, and purchase prices. |
+| Key Columns | `id, tenant_id, inventory_item_id, supplier_id, batch_number, expiry_date, purchase_price` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Stock can be traced to lot, purchase, and expiry.

@@ -22,6 +22,17 @@
 
 Store per-animal or shed milk yields and quality.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `milk_entries` |
+| Purpose | Store per-animal or shed milk yields and quality. |
+| Why Required | Stores individual or aggregate milk yield and quality records. |
+| Key Columns | `id, tenant_id, session_id, animal_id, yield, unit, fat, snf` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Entries reference their session and tenant.

@@ -22,6 +22,17 @@
 
 Store customer-specific delivery quantities.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `milk_deliveries` |
+| Purpose | Store customer-specific delivery quantities. |
+| Why Required | Tracks milk dispatched to customers and routes. |
+| Key Columns | `id, tenant_id, customer_id, session_id, quantity, unit, delivered_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Daily or route deliveries can be reconciled.

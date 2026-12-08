@@ -22,6 +22,17 @@
 
 Enable PostgreSQL row-level security on tenant-owned tables.
 
+## Database Design Details
+
+| Item | Description |
+|---|---|
+| Database Area | `database configuration` |
+| Purpose | Enable PostgreSQL row-level security on tenant-owned tables. |
+| Why Required | Enable PostgreSQL row-level security on tenant-owned tables. |
+| Key Data | `Configuration columns and indexes depend on the specific rule` |
+| Tenant Isolation | Apply `tenant_id` and RLS wherever tenant-owned data is included; retain no cross-tenant rows. |
+| Change Strategy | Use an immutable Flyway migration or operational database change and validate it in PostgreSQL 16. |
+
 ## Acceptance Criteria
 
 - [ ] Every tenant table enforces the active tenant session.

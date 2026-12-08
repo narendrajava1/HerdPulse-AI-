@@ -22,6 +22,17 @@
 
 Store live or dressed meat sale transactions.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `meat_sales` |
+| Purpose | Store live or dressed meat sale transactions. |
+| Why Required | Stores livestock or carcass sale transactions and pricing details. |
+| Key Columns | `id, tenant_id, animal_id, sale_type, live_weight, dressed_weight, rate, total` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Sale weight, rate, animal, and invoice are retained.

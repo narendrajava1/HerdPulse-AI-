@@ -22,6 +22,17 @@
 
 Store model version, output, confidence, and explanation.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `ai_predictions` |
+| Purpose | Store model version, output, confidence, and explanation. |
+| Why Required | Stores tenant-isolated advisory forecasts and anomaly results with confidence and explanation. |
+| Key Columns | `id, tenant_id, target_type, target_id, model_id, model_version, prediction, confidence, explanation` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Predictions are replayable and tenant isolated.

@@ -22,6 +22,17 @@
 
 Store tenant-defined units and base-unit relationship.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `inventory_units` |
+| Purpose | Store tenant-defined units and base-unit relationship. |
+| Why Required | Defines tenant-specific units such as kg, liter, bag, bale, or dose. |
+| Key Columns | `id, tenant_id, code, name, is_base_unit` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Stock values use one documented base unit.

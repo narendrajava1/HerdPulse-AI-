@@ -22,6 +22,17 @@
 
 Store conversion rules between tenant units.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `unit_conversions` |
+| Purpose | Store conversion rules between tenant units. |
+| Why Required | Defines how tenant display units convert to a common base unit. |
+| Key Columns | `id, tenant_id, from_unit_id, to_unit_id, factor` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] A unit can convert deterministically to the base unit.

@@ -22,6 +22,17 @@
 
 Define granular authorization permissions.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `permissions` |
+| Purpose | Define granular authorization permissions. |
+| Why Required | Defines granular authorization capabilities used for API and UI access checks. |
+| Key Columns | `id, code, name, resource, action` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Permissions can describe API and UI actions.

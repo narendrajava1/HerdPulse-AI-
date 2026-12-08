@@ -22,6 +22,17 @@
 
 Store offline client operation and acknowledgment status.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `sync_events` |
+| Purpose | Store offline client operation and acknowledgment status. |
+| Why Required | Tracks offline operations, idempotency, acknowledgment, and synchronization status. |
+| Key Columns | `id, tenant_id, device_id, user_id, client_uuid, operation_type, status, conflict_version` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Offline operations can be traced and retried.

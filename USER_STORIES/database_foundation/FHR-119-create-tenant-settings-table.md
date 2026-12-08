@@ -22,6 +22,17 @@
 
 Store tenant JSONB configuration and feature settings.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `tenant_settings` |
+| Purpose | Store tenant JSONB configuration and feature settings. |
+| Why Required | Stores tenant-specific branding, currency, units, tax, pricing, notification, and feature configuration as JSONB. |
+| Key Columns | `tenant_id, settings, created_at, updated_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [x] A tenant can save branding, currency, units, and pricing settings.

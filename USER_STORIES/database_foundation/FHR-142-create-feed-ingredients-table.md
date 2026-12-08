@@ -22,6 +22,17 @@
 
 Store formulation ingredient quantities.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `feed_ingredients` |
+| Purpose | Store formulation ingredient quantities. |
+| Why Required | Stores each ingredient and quantity that makes up a feed formulation. |
+| Key Columns | `id, tenant_id, formulation_id, inventory_item_id, quantity, unit` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Formulation totals can be calculated deterministically.

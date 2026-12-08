@@ -22,6 +22,17 @@
 
 Store individual animal profiles and lifecycle status.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `animals` |
+| Purpose | Store individual animal profiles and lifecycle status. |
+| Why Required | Stores the individual livestock registry used throughout the application. |
+| Key Columns | `id, tenant_id, batch_id, tag_number, rfid, species, breed, sex, status` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Each active or historical animal belongs to one tenant.
