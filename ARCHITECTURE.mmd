@@ -1,0 +1,80 @@
+flowchart TD
+    USERS[Farm Workers / Owners / Admins] -->|HTTPS / PWA| CDN[Amazon CloudFront]
+    CDN --> WEB[React PWA + TypeScript + Tailwind]
+
+    WEB -->|OAuth 2.0 PKCE| COGNITO[Amazon Cognito User Pool]
+    COGNITO -->|OIDC / JWT| WEB
+
+    WEB -->|REST / JSON / JWT| ALB[Application Load Balancer]
+    ALB --> API[Spring Boot 3 REST API]
+
+    API --> AUTH[Spring Security JWT Validation]
+    AUTH --> TENANT[Tenant Resolver + Authorization]
+
+    TENANT --> PG[(PostgreSQL 16 / RDS Multi-AZ)]
+    TENANT --> REDIS[(Redis 7 / ElastiCache)]
+
+    API -->|tenant_id + event_id| MSK[Amazon MSK / Apache Kafka]
+    MSK --> CONSUMERS[Spring Boot Kafka Consumers]
+    MSK --> AI_EVENTS[AI Inference Events]
+
+    CONSUMERS --> PG
+    CONSUMERS --> REDIS
+    CONSUMERS --> STOCK[Inventory Ledger + Alerts]
+    CONSUMERS --> BILL[Billing + Audit Events]
+
+    API --> S3[Amazon S3<br/>tenant_id Partitioned Objects]
+    API --> INVOICE[Invoice / PDF Generation]
+
+    AI_EVENTS --> AI[Python FastAPI AI Service]
+    AI -->|tenant-filtered features| PG
+    AI --> ML[Forecast / Optimization / Anomaly Models]
+    AI --> MSK
+
+    API --> SECRETS[AWS Secrets Manager]
+    API --> OBS[CloudWatch Logs + Metrics + Alarms]
+
+    subgraph AWS_PROD[AWS Production]
+        CDN
+        COGNITO
+        ALB
+        API
+        PG
+        REDIS
+        MSK
+        CONSUMERS
+        S3
+        SECRETS
+        OBS
+        AI
+    end
+
+    subgraph LOCAL[Docker Compose Development]
+        LWEB[React PWA] --> LAPI[Spring Boot API]
+        LAPI --> LPG[(PostgreSQL 16)]
+        LAPI --> LREDIS[(Redis 7)]
+        LAPI --> LKAFKA[Redpanda / Kafka]
+        LAPI --> LID[Local Cognito / OIDC Test Server]
+        LAPI --> LS3[LocalStack S3]
+        LAPI --> LAI[Optional FastAPI AI]
+    end
+
+    subgraph DEVOPS[Delivery and Infrastructure]
+        GHA[GitHub Actions]
+        TF[Terraform Modules]
+        GHA --> TF
+        TF --> API
+        TF --> COGNITO
+        TF --> PG
+        TF --> REDIS
+        TF --> MSK
+        TF --> S3
+        TF --> CDN
+    end
+
+    style USERS fill:#dff4ff,stroke:#2f81f7
+    style WEB fill:#e9dcff,stroke:#7c3aed
+    style API fill:#dff8df,stroke:#238636
+    style PG fill:#fff1d6,stroke:#d97706
+    style MSK fill:#ffe6d5,stroke:#ea580c
+    style COGNITO fill:#ffd9d9,stroke:#dc2626
