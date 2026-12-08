@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -35,20 +35,30 @@ Define granular authorization permissions.
 
 ## Acceptance Criteria
 
-- [ ] Permissions can describe API and UI actions.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] Permissions describe resource and action combinations.
+- [x] Permission codes and resource/action pairs are unique.
+- [x] Database changes are versioned with Flyway V8.
+- [x] Invalid and duplicate permissions are rejected safely.
+- [x] Migration and entity mapping have integration test coverage.
 
 ## Implementation Tasks
 
-- [ ] Create permissions migration
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Create permissions Flyway migration
+- [x] Add code, resource/action, active, and lookup constraints
+- [x] Add Hibernate entity, repository, and permission service mappings
+- [x] Add permission normalization and duplicate validation
+- [x] Verify global permission lookup behavior
+- [x] Add integration test coverage
+
+## Implementation Summary
+
+- Adds Flyway migration V8 for the global permissions table.
+- Stores permission code, resource, action, and active status.
+- Supports CREATE, READ, UPDATE, DELETE, APPROVE, and EXPORT actions.
+- Prevents duplicate permission codes and duplicate resource/action combinations.
+- Adds Hibernate `Permission`, `PermissionAction`, repository, and service mappings.
+- Permissions are global reusable authorization definitions and do not require tenant RLS.
+- No new Maven dependency is required; implementation uses existing JPA and PostgreSQL dependencies.
 
 ## Dependencies
 
