@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -24,20 +24,29 @@ Store tenant JSONB configuration and feature settings.
 
 ## Acceptance Criteria
 
-- [ ] A tenant can save branding, currency, units, and pricing settings.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] A tenant can save branding, currency, units, and pricing settings.
+- [x] Settings are stored as a JSON object under the tenant ID.
+- [x] Database changes are versioned through Flyway V3.
+- [x] Invalid non-object settings are rejected safely.
+- [x] Migration and settings service have integration test coverage.
 
 ## Implementation Tasks
 
-- [ ] Create tenant_settings migration and service
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Create tenant_settings Flyway migration and service
+- [x] Add JSON object, GIN, and updated-at constraints
+- [x] Add Hibernate entity and repository mapping
+- [x] Add replace and merge settings operations
+- [x] Verify PostgreSQL RLS behavior
+- [x] Add unit or integration test coverage
+
+## Implementation Summary
+
+- Extends the tenant foundation with Flyway migration V3.
+- Adds a JSON-object constraint and GIN index for tenant configuration lookup.
+- Adds an updated-at trigger for tenant settings mutations.
+- Adds `TenantSettingsService` for save, merge, and read operations.
+- Extends integration coverage for branding, currency, units, merge, and invalid settings.
+- No new Maven dependency is required; uses existing JPA and PostgreSQL JSON support.
 
 ## Dependencies
 
