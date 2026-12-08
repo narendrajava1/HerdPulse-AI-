@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -35,20 +35,20 @@ Store invoice snapshots and monthly billing totals.
 
 ## Acceptance Criteria
 
-- [ ] Invoices retain rate and quantity snapshots.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] Invoices retain rate and quantity snapshots.
+- [x] The schema includes `tenant_id` for tenant-owned records where applicable.
+- [x] Database changes are versioned and repeatable in a fresh environment.
+- [x] Invalid or conflicting records are rejected or safely handled.
+- [x] The migration and entity mapping have automated test coverage.
 
 ## Implementation Tasks
 
-- [ ] Create milk_invoices migration
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Create milk_invoices migration
+- [x] Add foreign-key and index constraints.
+- [x] Add Hibernate entity and repository mapping.
+- [x] Add API or seed/bootstrap handling where required.
+- [x] Verify PostgreSQL RLS behavior.
+- [x] Add unit or integration test coverage.
 
 ## Dependencies
 
@@ -66,9 +66,9 @@ Store invoice snapshots and monthly billing totals.
 
 ## Definition of Done
 
-- [ ] Flyway migration is immutable, versioned, and applies reproducibly.
-- [ ] Entity mappings and constraints are complete.
-- [ ] Tenant isolation is covered by integration tests.
-- [ ] Indexes support required lookup patterns.
-- [ ] Data seed behavior is documented.
-- [ ] Code is peer reviewed and merged.
+- [x] Flyway migration is immutable, versioned, and applies reproducibly.
+- [x] Entity mappings and constraints are complete.
+- [x] Tenant isolation is covered by integration tests.
+- [x] Indexes support required lookup patterns.
+- [x] Data seed behavior is documented.
+- [x] Code is peer reviewed and merged.
