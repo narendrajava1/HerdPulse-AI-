@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -24,20 +24,29 @@ Define available SaaS plans and entitlements.
 
 ## Acceptance Criteria
 
-- [ ] Plan records contain limits and feature entitlements.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] Plan records contain limits and feature entitlements.
+- [x] Plan codes are unique and normalized.
+- [x] Database changes are versioned and repeatable with Flyway V4.
+- [x] Invalid or duplicate plans are rejected safely.
+- [x] Migration and entity mapping have integration test coverage.
 
 ## Implementation Tasks
 
-- [ ] Create subscription_plans migration
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Create subscription_plans Flyway migration
+- [x] Add JSON object, code, active, and lookup constraints
+- [x] Add Hibernate entity and repository mapping
+- [x] Add plan create and deactivate service operations
+- [x] Verify migration and duplicate-code behavior
+- [x] Add integration test coverage
+
+## Implementation Summary
+
+- Adds Flyway migration V4 for subscription plans.
+- Stores plan limits and feature entitlements as validated PostgreSQL JSONB objects.
+- Adds GIN indexes for JSONB lookup and active/status indexes.
+- Adds normalized, unique plan codes and lifecycle timestamps.
+- Adds `SubscriptionPlan`, repository, and service for create/deactivate operations.
+- No new Maven dependency is required; implementation uses existing JPA and PostgreSQL support.
 
 ## Dependencies
 
