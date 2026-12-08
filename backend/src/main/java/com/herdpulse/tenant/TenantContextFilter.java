@@ -34,7 +34,31 @@ public class TenantContextFilter extends OncePerRequestFilter {
 
             if (authentication instanceof JwtAuthenticationToken jwtAuthentication) {
                 Jwt jwt = jwtAuthentication.getToken();
-                resolver.resolve(jwt).ifPresent(TenantContext::set);
+                var jwtTenant = resolver.resolve(jwt);
+                if (jwtTenant.isEmpty()) {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                            "JWT must contain a valid tenant_id claim");
+                    return;
+                }
+
+                UUID jwtTenantId = jwtTenant.get();
+                String tenantHeader = request.getHeader(TENANT_HEADER);
+                if (tenantHeader != null && !tenantHeader.isBlank()) {
+                    try {
+                        UUID requestedTenantId = UUID.fromString(tenantHeader.trim());
+                        if (!jwtTenantId.equals(requestedTenantId)) {
+                            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                                    "JWT tenant does not match requested tenant");
+                            return;
+                        }
+                    } catch (IllegalArgumentException exception) {
+                        response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                                "X-Tenant-ID must be a valid UUID");
+                        return;
+                    }
+                }
+
+                TenantContext.set(jwtTenantId);
             } else {
                 String tenantHeader = request.getHeader(TENANT_HEADER);
                 if (tenantHeader != null && !tenantHeader.isBlank()) {

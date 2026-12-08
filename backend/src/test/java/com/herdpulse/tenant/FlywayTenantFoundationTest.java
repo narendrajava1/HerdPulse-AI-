@@ -72,6 +72,9 @@ class FlywayTenantFoundationTest {
     @Autowired
     CognitoJwtTenantResolver cognitoJwtTenantResolver;
 
+    @Autowired
+    TenantAccessGuard tenantAccessGuard;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
         assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("51");
@@ -143,6 +146,19 @@ class FlywayTenantFoundationTest {
         assertThat(jdbc.queryForObject(
                 "select (herdpulse_tenant_policy_health()->>'tenant_id_tables')::int",
                 Integer.class)).isGreaterThan(0);
+    }
+
+    @Test
+    void rejectsCrossTenantJwtAccess() {
+        UUID jwtTenantId = UUID.randomUUID();
+        UUID requestedTenantId = UUID.randomUUID();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> tenantAccessGuard.requireTenantMatches(jwtTenantId, requestedTenantId))
+                .isInstanceOf(CrossTenantAccessException.class)
+                .hasMessageContaining("Cross-tenant access denied");
+
+        tenantAccessGuard.requireTenantMatches(jwtTenantId, jwtTenantId);
     }
 
     @Test
