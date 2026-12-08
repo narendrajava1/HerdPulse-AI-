@@ -70,14 +70,14 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("16");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("27");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions', 'tenant_users', 'sheds', 'animal_batches', 'animals', 'animal_lineage', 'weight_records', 'health_records')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions', 'tenant_users', 'sheds', 'animal_batches', 'animals', 'animal_lineage', 'weight_records', 'health_records', 'vaccinations', 'breeding_records', 'pregnancy_records', 'milk_collection_sessions', 'milk_entries', 'milk_deliveries', 'milk_invoices', 'meat_sales', 'feed_formulations', 'feed_ingredients', 'feed_distribution')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(13);
+        assertThat(tableCount).isEqualTo(24);
     }
 
     @Test
@@ -458,6 +458,149 @@ class FlywayTenantFoundationTest {
         Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'health_records'", Integer.class);
         assertThat(policyCount).isGreaterThanOrEqualTo(1);
         Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'health_records' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr133Vaccinations() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'vaccinations' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'vaccinations'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'vaccinations'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'vaccinations' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr134BreedingRecords() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'breeding_records' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'breeding_records'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'breeding_records'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'breeding_records' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr135PregnancyRecords() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'pregnancy_records' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'pregnancy_records'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'pregnancy_records'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'pregnancy_records' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr136MilkCollectionSessions() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'milk_collection_sessions' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'milk_collection_sessions'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'milk_collection_sessions'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'milk_collection_sessions' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr137MilkEntries() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'milk_entries' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'milk_entries'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'milk_entries'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'milk_entries' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr138MilkDeliveries() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'milk_deliveries' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'milk_deliveries'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'milk_deliveries'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'milk_deliveries' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr139MilkInvoices() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'milk_invoices' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'milk_invoices'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'milk_invoices'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'milk_invoices' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr140MeatSales() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'meat_sales' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'meat_sales'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'meat_sales'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'meat_sales' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr141FeedFormulations() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'feed_formulations' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'feed_formulations'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'feed_formulations'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'feed_formulations' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr142FeedIngredients() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'feed_ingredients' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'feed_ingredients'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'feed_ingredients'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'feed_ingredients' and indexdef like '%(tenant_id%'", Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr143FeedDistribution() {
+        Integer tenantColumnCount = jdbc.queryForObject("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'feed_distribution' and column_name = 'tenant_id'", Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+        Boolean rlsEnabled = jdbc.queryForObject("select relrowsecurity from pg_class where oid = 'feed_distribution'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+        Integer policyCount = jdbc.queryForObject("select count(*) from pg_policies where schemaname = 'public' and tablename = 'feed_distribution'", Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+        Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'feed_distribution' and indexdef like '%(tenant_id%'", Integer.class);
         assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
     }
 
