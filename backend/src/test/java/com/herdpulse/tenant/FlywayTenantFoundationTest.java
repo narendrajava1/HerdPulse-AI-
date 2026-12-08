@@ -70,7 +70,7 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("43");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("44");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -810,6 +810,18 @@ class FlywayTenantFoundationTest {
         assertThat(policyCount).isGreaterThanOrEqualTo(1);
         Integer tenantIndexCount = jdbc.queryForObject("select count(*) from pg_indexes where schemaname = 'public' and tablename = 'audit_logs' and indexdef like '%(tenant_id%'", Integer.class);
         assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr160AllTenantTablesHaveRls() {
+        Integer tenantTables = jdbc.queryForObject(
+                "select count(distinct c.table_name) from information_schema.columns c join pg_class p on p.relname = c.table_name join pg_namespace n on n.oid = p.relnamespace and n.nspname = c.table_schema where c.table_schema = 'public' and c.column_name = 'tenant_id'",
+                Integer.class);
+        Integer rlsTables = jdbc.queryForObject(
+                "select count(*) from pg_class p join pg_namespace n on n.oid = p.relnamespace join information_schema.columns c on c.table_name = p.relname and c.table_schema = n.nspname where n.nspname = 'public' and c.column_name = 'tenant_id' and p.relrowsecurity",
+                Integer.class);
+        assertThat(rlsTables).isGreaterThanOrEqualTo(tenantTables);
     }
 
 }
