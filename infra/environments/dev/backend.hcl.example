@@ -1,0 +1,6 @@
+bucket         = "herdpulse-dev-tfstate"
+key            = "herdpulse/dev/terraform.tfstate"
+region         = "ap-south-1"
+dynamodb_table = "herdpulse-dev-tf-lock"
+encrypt        = true
+kms_key_id     = "alias/herdpulse-dev-tfstate"
