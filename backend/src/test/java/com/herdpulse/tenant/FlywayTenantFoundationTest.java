@@ -70,14 +70,14 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("10");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions', 'tenant_users')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(6);
+        assertThat(tableCount).isEqualTo(7);
     }
 
     @Test
@@ -342,6 +342,29 @@ class FlywayTenantFoundationTest {
 
         Integer tenantIndexCount = jdbc.queryForObject(
                 "select count(*) from pg_indexes where schemaname = 'public' and tablename = 'role_permissions' and indexdef like '%(tenant_id%'",
+                Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr126TenantUsers() {
+        Integer tenantColumnCount = jdbc.queryForObject(
+                "select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'tenant_users' and column_name = 'tenant_id'",
+                Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+
+        Boolean rlsEnabled = jdbc.queryForObject(
+                "select relrowsecurity from pg_class where oid = 'tenant_users'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+
+        Integer policyCount = jdbc.queryForObject(
+                "select count(*) from pg_policies where schemaname = 'public' and tablename = 'tenant_users'",
+                Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+
+        Integer tenantIndexCount = jdbc.queryForObject(
+                "select count(*) from pg_indexes where schemaname = 'public' and tablename = 'tenant_users' and indexdef like '%(tenant_id%'",
                 Integer.class);
         assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
     }
