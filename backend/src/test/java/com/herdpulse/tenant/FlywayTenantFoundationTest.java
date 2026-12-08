@@ -70,14 +70,14 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("46");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("47");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions', 'tenant_users', 'sheds', 'animal_batches', 'animals', 'animal_lineage', 'weight_records', 'health_records', 'vaccinations', 'breeding_records', 'pregnancy_records', 'milk_collection_sessions', 'milk_entries', 'milk_deliveries', 'milk_invoices', 'meat_sales', 'feed_formulations', 'feed_ingredients', 'feed_distribution', 'inventory_categories', 'inventory_units', 'unit_conversions', 'inventory_items', 'inventory_batches', 'inventory_transactions', 'suppliers', 'purchase_orders', 'purchase_invoices', 'customers', 'payment_transactions', 'notifications', 'ai_predictions', 'sync_events', 'sync_conflicts', 'audit_logs', 'audit_log_archives')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions', 'tenant_users', 'sheds', 'animal_batches', 'animals', 'animal_lineage', 'weight_records', 'health_records', 'vaccinations', 'breeding_records', 'pregnancy_records', 'milk_collection_sessions', 'milk_entries', 'milk_deliveries', 'milk_invoices', 'meat_sales', 'feed_formulations', 'feed_ingredients', 'feed_distribution', 'inventory_categories', 'inventory_units', 'unit_conversions', 'inventory_items', 'inventory_batches', 'inventory_transactions', 'suppliers', 'purchase_orders', 'purchase_invoices', 'customers', 'payment_transactions', 'notifications', 'ai_predictions', 'sync_events', 'sync_conflicts', 'audit_logs', 'audit_log_archives', 'database_seed_manifest')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(41);
+        assertThat(tableCount).isEqualTo(42);
     }
 
     @Test
@@ -844,6 +844,15 @@ class FlywayTenantFoundationTest {
                 "select count(*) from pg_indexes where schemaname = 'public' and tablename = 'audit_log_archives' and indexdef like '%tenant_id%'",
                 Integer.class);
         assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr163SeedManifestAndScript() {
+        Integer seedCount = jdbc.queryForObject(
+                "select count(*) from database_seed_manifest",
+                Integer.class);
+        assertThat(seedCount).isGreaterThanOrEqualTo(5);
     }
 
 }
