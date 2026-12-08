@@ -70,7 +70,7 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("44");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("45");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -822,6 +822,15 @@ class FlywayTenantFoundationTest {
                 "select count(*) from pg_class p join pg_namespace n on n.oid = p.relnamespace join information_schema.columns c on c.table_name = p.relname and c.table_schema = n.nspname where n.nspname = 'public' and c.column_name = 'tenant_id' and p.relrowsecurity",
                 Integer.class);
         assertThat(rlsTables).isGreaterThanOrEqualTo(tenantTables);
+    }
+
+
+    @Test
+    void validatesFhr161TenantLookupIndexes() {
+        Integer tenantLookupIndexes = jdbc.queryForObject(
+                "select count(*) from pg_indexes where schemaname = 'public' and indexname like 'idx_%tenant_lookup'",
+                Integer.class);
+        assertThat(tenantLookupIndexes).isGreaterThanOrEqualTo(1);
     }
 
 }
