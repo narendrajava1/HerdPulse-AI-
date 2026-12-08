@@ -15,6 +15,8 @@ import com.herdpulse.identity.ApplicationUserService;
 import com.herdpulse.identity.UserStatus;
 import com.herdpulse.authorization.RoleCode;
 import com.herdpulse.authorization.RoleService;
+import com.herdpulse.authorization.PermissionAction;
+import com.herdpulse.authorization.PermissionService;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -63,32 +65,29 @@ class FlywayTenantFoundationTest {
     @Autowired
     RoleService roleService;
 
+    @Autowired
+    PermissionService permissionService;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(4);
+        assertThat(tableCount).isEqualTo(5);
     }
 
     @Test
     void seedsAndLookupSystemRoles() {
-        assertThat(roleService.getByCode(RoleCode.SUPER_ADMIN).getName())
-                .isEqualTo("Super Admin");
-        assertThat(roleService.getByCode(RoleCode.FARM_OWNER).getName())
-                .isEqualTo("Farm Owner");
-        assertThat(roleService.getByCode(RoleCode.SHED_SUPERVISOR).getName())
-                .isEqualTo("Shed Supervisor");
-        assertThat(roleService.getByCode(RoleCode.VETERINARIAN).getName())
-                .isEqualTo("Veterinarian");
-        assertThat(roleService.getByCode(RoleCode.ACCOUNTANT).getName())
-                .isEqualTo("Accountant");
-        assertThat(roleService.getByCode(RoleCode.FARM_WORKER).getName())
-                .isEqualTo("Farm Worker");
+        assertThat(roleService.getByCode(RoleCode.SUPER_ADMIN).getName()).isEqualTo("Super Admin");
+        assertThat(roleService.getByCode(RoleCode.FARM_OWNER).getName()).isEqualTo("Farm Owner");
+        assertThat(roleService.getByCode(RoleCode.SHED_SUPERVISOR).getName()).isEqualTo("Shed Supervisor");
+        assertThat(roleService.getByCode(RoleCode.VETERINARIAN).getName()).isEqualTo("Veterinarian");
+        assertThat(roleService.getByCode(RoleCode.ACCOUNTANT).getName()).isEqualTo("Accountant");
+        assertThat(roleService.getByCode(RoleCode.FARM_WORKER).getName()).isEqualTo("Farm Worker");
     }
 
     @Test
@@ -97,6 +96,36 @@ class FlywayTenantFoundationTest {
                         () -> roleService.create(RoleCode.FARM_OWNER, "Duplicate Owner", null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("already exists");
+    }
+
+    @Test
+    void createsAndLooksUpPermissions() {
+        var permission = permissionService.create(
+                "ANIMAL.READ",
+                "Read Animals",
+                "Allows reading livestock records",
+                "animal",
+                PermissionAction.READ);
+
+        assertThat(permission.getCode()).isEqualTo("ANIMAL.READ");
+        assertThat(permission.getResource()).isEqualTo("animal");
+        assertThat(permission.getAction()).isEqualTo(PermissionAction.READ);
+        assertThat(permissionService.getByCode("ANIMAL.READ").getId()).isEqualTo(permission.getId());
+    }
+
+    @Test
+    void rejectsDuplicatePermissionCodeAndResourceAction() {
+        permissionService.create("MILK.READ", "Read Milk", null, "milk", PermissionAction.READ);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> permissionService.create("MILK.READ", "Duplicate Code", null, "milk", PermissionAction.READ))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("code already exists");
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> permissionService.create("MILK.UPDATE", "Update Milk", null, "milk", PermissionAction.READ))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("resource and action already exists");
     }
 
     @Test
