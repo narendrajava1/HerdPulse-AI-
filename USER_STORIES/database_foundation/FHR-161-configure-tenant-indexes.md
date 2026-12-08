@@ -22,6 +22,17 @@
 
 Add indexes beginning with tenant_id for core lookup columns.
 
+## Database Design Details
+
+| Item | Description |
+|---|---|
+| Database Area | `database configuration` |
+| Purpose | Add indexes beginning with tenant_id for core lookup columns. |
+| Why Required | Add indexes beginning with tenant_id for core lookup columns. |
+| Key Data | `Configuration columns and indexes depend on the specific rule` |
+| Tenant Isolation | Apply `tenant_id` and RLS wherever tenant-owned data is included; retain no cross-tenant rows. |
+| Change Strategy | Use an immutable Flyway migration or operational database change and validate it in PostgreSQL 16. |
+
 ## Acceptance Criteria
 
 - [ ] Common tenant queries avoid full cross-tenant scans.

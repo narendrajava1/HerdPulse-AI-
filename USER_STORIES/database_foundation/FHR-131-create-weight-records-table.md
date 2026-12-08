@@ -22,6 +22,17 @@
 
 Store dated animal and batch weight measurements.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `weight_records` |
+| Purpose | Store dated animal and batch weight measurements. |
+| Why Required | Stores dated weight history used for growth, ADG, and meat-sale decisions. |
+| Key Columns | `id, tenant_id, animal_id, weight, unit, measured_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Weight history is ordered and tenant isolated.

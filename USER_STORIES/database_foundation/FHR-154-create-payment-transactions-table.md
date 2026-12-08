@@ -22,6 +22,17 @@
 
 Store customer and supplier payment allocations.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `payment_transactions` |
+| Purpose | Store customer and supplier payment allocations. |
+| Why Required | Stores payment receipts and allocations against customer or supplier balances. |
+| Key Columns | `id, tenant_id, customer_id, supplier_id, amount, direction, reference, paid_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Payments update balances without losing audit history.

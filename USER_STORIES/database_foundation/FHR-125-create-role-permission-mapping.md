@@ -22,6 +22,17 @@
 
 Map permissions to roles.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `role_permissions` |
+| Purpose | Map permissions to roles. |
+| Why Required | Maps each role to the permissions authorized for that role. |
+| Key Columns | `role_id, permission_id` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Authorization checks resolve role permissions correctly.

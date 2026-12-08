@@ -22,6 +22,17 @@
 
 Define system roles such as owner, supervisor, vet, worker, and accountant.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `roles` |
+| Purpose | Define system roles such as owner, supervisor, vet, worker, and accountant. |
+| Why Required | Defines reusable system roles such as owner, supervisor, veterinarian, accountant, and worker. |
+| Key Columns | `id, code, name, description` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Roles can be assigned consistently to users.

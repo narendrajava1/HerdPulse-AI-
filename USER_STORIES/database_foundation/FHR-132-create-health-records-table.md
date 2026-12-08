@@ -22,6 +22,17 @@
 
 Store disease, treatment, and general health events.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `health_records` |
+| Purpose | Store disease, treatment, and general health events. |
+| Why Required | Stores general disease and veterinary health history. |
+| Key Columns | `id, tenant_id, animal_id, record_type, diagnosis, treatment, recorded_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] An animal has a chronological health history.

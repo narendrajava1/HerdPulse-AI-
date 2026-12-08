@@ -22,6 +22,17 @@
 
 Store sire, dam, and relationship records.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `animal_lineage` |
+| Purpose | Store sire, dam, and relationship records. |
+| Why Required | Stores parent and genetic relationships for lineage trees and breeding analysis. |
+| Key Columns | `id, tenant_id, animal_id, sire_id, dam_id, relation_type` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] A lineage graph can resolve known parents and offspring.

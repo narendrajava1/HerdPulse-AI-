@@ -22,6 +22,17 @@
 
 Store tenant-defined inventory categories.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `inventory_categories` |
+| Purpose | Store tenant-defined inventory categories. |
+| Why Required | Defines configurable inventory groups such as feed, medicine, vaccine, and equipment. |
+| Key Columns | `id, tenant_id, code, name, active` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Users can classify feed, medicine, vaccine, equipment, and custom items.

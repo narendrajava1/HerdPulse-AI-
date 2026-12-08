@@ -22,6 +22,17 @@
 
 Store rejected offline record conflicts.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `sync_conflicts` |
+| Purpose | Store rejected offline record conflicts. |
+| Why Required | Stores offline conflicts that require explicit resolution instead of silent overwrite. |
+| Key Columns | `id, tenant_id, sync_event_id, reason, server_value, client_value, resolution` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Conflicts remain visible until resolved.

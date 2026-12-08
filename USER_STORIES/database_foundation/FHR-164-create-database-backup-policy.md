@@ -22,6 +22,17 @@
 
 Configure snapshots and point-in-time recovery.
 
+## Database Design Details
+
+| Item | Description |
+|---|---|
+| Database Area | `database infrastructure` |
+| Purpose | Configure snapshots and point-in-time recovery. |
+| Why Required | Configure snapshots and point-in-time recovery. |
+| Key Data | `Infrastructure and seed metadata` |
+| Tenant Isolation | Apply `tenant_id` and RLS wherever tenant-owned data is included; retain no cross-tenant rows. |
+| Change Strategy | Use an immutable Flyway migration or operational database change and validate it in PostgreSQL 16. |
+
 ## Acceptance Criteria
 
 - [ ] Database recovery can meet the agreed RTO/RPO.

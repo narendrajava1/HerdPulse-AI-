@@ -22,6 +22,17 @@
 
 Store heat, mating, AI, and breeding outcomes.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `breeding_records` |
+| Purpose | Store heat, mating, AI, and breeding outcomes. |
+| Why Required | Stores heat, mating, insemination, and breeding outcome events. |
+| Key Columns | `id, tenant_id, animal_id, event_type, event_date, sire_id, status` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Breeding events preserve chronological reproductive history.

@@ -22,6 +22,17 @@
 
 Store milk and meat customer details.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `customers` |
+| Purpose | Store milk and meat customer details. |
+| Why Required | Stores milk and meat customer master data and billing type. |
+| Key Columns | `id, tenant_id, name, phone, email, customer_type, active` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Customers can have ledgers and delivery preferences.

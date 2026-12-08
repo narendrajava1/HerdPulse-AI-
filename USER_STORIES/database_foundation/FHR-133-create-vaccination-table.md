@@ -22,6 +22,17 @@
 
 Store vaccination records and batch or animal context.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `vaccinations` |
+| Purpose | Store vaccination records and batch or animal context. |
+| Why Required | Stores vaccination history and due-date schedules. |
+| Key Columns | `id, tenant_id, animal_id, batch_id, vaccine_name, administered_at, next_due_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Vaccination history supports due-date queries.

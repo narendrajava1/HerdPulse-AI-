@@ -22,6 +22,17 @@
 
 Configure Flyway for PostgreSQL migrations in all environments.
 
+## Database Design Details
+
+| Item | Description |
+|---|---|
+| Database Area | `Flyway migration infrastructure` |
+| Purpose | Provides versioned, auditable PostgreSQL schema changes and checksum validation. |
+| Why Required | Configure Flyway for PostgreSQL migrations in all environments. |
+| Key Data | `flyway_schema_history` |
+| Tenant Isolation | Apply `tenant_id` and RLS wherever tenant-owned data is included; retain no cross-tenant rows. |
+| Change Strategy | Use an immutable Flyway migration or operational database change and validate it in PostgreSQL 16. |
+
 ## Acceptance Criteria
 
 - [x] A Flyway versioned migration runs repeatably and can be reproduced.

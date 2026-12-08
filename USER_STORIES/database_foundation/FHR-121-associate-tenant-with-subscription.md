@@ -22,6 +22,17 @@
 
 Link each tenant to a subscription and its lifecycle status.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `tenant_subscriptions` |
+| Purpose | Link each tenant to a subscription and its lifecycle status. |
+| Why Required | Links a tenant to a subscription plan and retains the complete subscription lifecycle for billing and access-control decisions. |
+| Key Columns | `tenant_id, plan_id, status, starts_at, ends_at, cancelled_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [x] Tenant subscriptions can be queried and audited.

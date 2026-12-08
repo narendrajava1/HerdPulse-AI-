@@ -22,6 +22,17 @@
 
 Store shed names and tenant-specific metadata.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `sheds` |
+| Purpose | Store shed names and tenant-specific metadata. |
+| Why Required | Stores physical or logical livestock sheds and is the location anchor for herd operations. |
+| Key Columns | `id, tenant_id, name, code, status` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Sheds are isolated per tenant and can be active or inactive.

@@ -22,6 +22,17 @@
 
 Record security-sensitive mutations and actor context.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `audit_logs` |
+| Purpose | Record security-sensitive mutations and actor context. |
+| Why Required | Records security-sensitive changes and provides an auditable tenant activity trail. |
+| Key Columns | `id, tenant_id, actor_id, action, entity_type, entity_id, before_value, after_value, occurred_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Every important action includes tenant, actor, time, and change.

@@ -22,6 +22,17 @@
 
 Store supplier bills and purchased lines.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `purchase_invoices` |
+| Purpose | Store supplier bills and purchased lines. |
+| Why Required | Records supplier bills and links purchases to inventory and payable cost. |
+| Key Columns | `id, tenant_id, supplier_id, purchase_order_id, invoice_number, invoice_date, total` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Vendor invoice cost feeds accounting and stock.

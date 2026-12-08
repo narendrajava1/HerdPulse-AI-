@@ -22,6 +22,17 @@
 
 Store configurable inventory products.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `inventory_items` |
+| Purpose | Store configurable inventory products. |
+| Why Required | Stores stockable feeds, medicines, vaccines, equipment, and packaging items. |
+| Key Columns | `id, tenant_id, category_id, base_unit_id, name, reorder_threshold, expiry_threshold` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Items contain category, unit, threshold, and status.

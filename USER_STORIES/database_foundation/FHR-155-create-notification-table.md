@@ -22,6 +22,17 @@
 
 Store persisted alerts and delivery state.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `notifications` |
+| Purpose | Store persisted alerts and delivery state. |
+| Why Required | Persists vaccination, health, low-stock, expiry, and system alerts. |
+| Key Columns | `id, tenant_id, user_id, type, title, body, read_at, created_at` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] Health and stock notifications survive service restarts.

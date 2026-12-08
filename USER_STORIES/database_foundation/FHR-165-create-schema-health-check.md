@@ -22,6 +22,17 @@
 
 Verify schema migrations and required tenant columns.
 
+## Table Details
+
+| Item | Description |
+|---|---|
+| Table Name | `schema_health_check` |
+| Purpose | Verify schema migrations and required tenant columns. |
+| Why Required | Verify schema migrations and required tenant columns. |
+| Key Columns | `Tenant and entity-specific primary/foreign key columns` |
+| Tenant Isolation | Add `tenant_id` and PostgreSQL RLS policy where tenant-owned; no other tenant may read or mutate rows. |
+| Relationships | Foreign keys should reference tenant, parent entity, or lookup tables only with valid tenant context. |
+
 ## Acceptance Criteria
 
 - [ ] CI fails if tenant tables or migrations are inconsistent.
