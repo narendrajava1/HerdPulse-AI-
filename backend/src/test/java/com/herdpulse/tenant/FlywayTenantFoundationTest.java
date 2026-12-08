@@ -11,6 +11,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,9 +43,12 @@ class FlywayTenantFoundationTest {
     @Autowired
     TenantService tenantService;
 
+    @Autowired
+    TenantSettingsService tenantSettingsService;
+
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("3");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -68,6 +73,36 @@ class FlywayTenantFoundationTest {
         Tenant deleted = tenantService.delete(tenant.getId());
         assertThat(deleted.getStatus()).isEqualTo(TenantStatus.DELETED);
         assertThat(deleted.getDeletedAt()).isNotNull();
+    }
+
+    @Test
+    void createsAndMergesTenantSettings() {
+        Tenant tenant = tenantService.create("Settings Farm");
+
+        Map<String, Object> initial = new LinkedHashMap<>();
+        initial.put("branding", Map.of("name", "HerdPulse Farm", "currency", "USD"));
+
+        TenantSettings saved = tenantSettingsService.save(tenant.getId(), initial);
+        assertThat(saved.getTenantId()).isEqualTo(tenant.getId());
+
+        TenantSettings merged = tenantSettingsService.merge(
+                tenant.getId(),
+                Map.of("units", Map.of("weight", "kg", "volume", "liter")));
+
+        assertThat(merged.getSettings())
+                .containsKeys("branding", "units");
+        assertThat(tenantSettingsService.get(tenant.getId()))
+                .containsKeys("branding", "units");
+    }
+
+    @Test
+    void rejectsNullTenantSettingsObject() {
+        Tenant tenant = tenantService.create("Invalid Settings Farm");
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> tenantSettingsService.save(tenant.getId(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("JSON object");
     }
 
     @Test
