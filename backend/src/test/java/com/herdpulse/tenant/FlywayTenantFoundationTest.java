@@ -10,6 +10,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.springframework.security.oauth2.jwt.Jwt;
 import com.herdpulse.identity.ApplicationUser;
 import com.herdpulse.identity.ApplicationUserService;
 import com.herdpulse.identity.UserStatus;
@@ -67,6 +68,12 @@ class FlywayTenantFoundationTest {
 
     @Autowired
     PermissionService permissionService;
+
+    @Autowired
+    CognitoJwtTenantResolver cognitoJwtTenantResolver;
+
+    @Autowired
+    TenantAccessGuard tenantAccessGuard;
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
@@ -139,6 +146,36 @@ class FlywayTenantFoundationTest {
         assertThat(jdbc.queryForObject(
                 "select (herdpulse_tenant_policy_health()->>'tenant_id_tables')::int",
                 Integer.class)).isGreaterThan(0);
+    }
+
+    @Test
+    void rejectsCrossTenantJwtAccess() {
+        UUID jwtTenantId = UUID.randomUUID();
+        UUID requestedTenantId = UUID.randomUUID();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> tenantAccessGuard.requireTenantMatches(jwtTenantId, requestedTenantId))
+                .isInstanceOf(CrossTenantAccessException.class)
+                .hasMessageContaining("Cross-tenant access denied");
+
+        tenantAccessGuard.requireTenantMatches(jwtTenantId, jwtTenantId);
+    }
+
+    @Test
+    void resolvesTenantIdFromCognitoJwt() {
+        UUID tenantId = UUID.randomUUID();
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "RS256")
+                .claim("tenant_id", tenantId.toString())
+                .build();
+
+        assertThat(cognitoJwtTenantResolver.resolve(jwt)).contains(tenantId);
+
+        Jwt missingClaim = Jwt.withTokenValue("test-token")
+                .header("alg", "RS256")
+                .claim("sub", "user-123")
+                .build();
+        assertThat(cognitoJwtTenantResolver.resolve(missingClaim)).isEmpty();
     }
 
     @Test

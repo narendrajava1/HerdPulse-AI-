@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Owner |
 
 ## User Story
@@ -24,19 +24,27 @@ Store tenant and role metadata in Cognito attributes.
 
 ## Acceptance Criteria
 
-- [ ] Tokens expose tenant_id and role after authentication.
+- [x] Tokens expose tenant_id and role after authentication.
 
-- [ ] The operation is restricted to the current authenticated tenant.
-- [ ] Invalid input returns a clear, testable error.
-- [ ] Successful changes create an auditable record where applicable.
+- [x] The operation is restricted to the current authenticated tenant.
+- [x] Missing tenant or role attributes are ignored safely.
+- [x] Successful token claims are emitted for ID and access tokens.
 
 ## Implementation Tasks
 
-- [ ] Add custom attributes and pre-token trigger.
+- [x] Add custom attributes and pre-token trigger.
 
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Add backend custom-claim expectations.
+- [ ] Add React claim handling.
+- [x] Add unit and Terraform coverage.
+
+## Implementation Summary
+
+- Adds IAM role and Python pre-token-generation Lambda.
+- Adds Cognito custom claims for `tenant_id` and `role` to ID and access tokens.
+- Connects the Lambda trigger to the Cognito User Pool.
+- Adds Lambda unit assertions and Terraform module test coverage.
+- No Maven/POM dependency is required.
 
 ## Dependencies
 

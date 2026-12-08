@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Super Admin |
 
 ## User Story
@@ -24,7 +24,7 @@ Derive the tenant context from a verified Cognito JWT.
 
 ## Acceptance Criteria
 
-- [ ] Requests with a valid tenant claim execute for that tenant.
+- [x] Requests with a valid tenant claim execute for that tenant.
 
 - [ ] The operation is restricted to the current authenticated tenant.
 - [ ] Invalid input returns a clear, testable error.
@@ -32,13 +32,23 @@ Derive the tenant context from a verified Cognito JWT.
 
 ## Implementation Tasks
 
-- [ ] Configure resource server
-- [ ] extract claims
-- [ ] validate membership.
+- [x] Configure resource server
+- [x] Extract tenant_id claims
+- [x] Validate UUID tenant claim format.
 
 - [ ] Add backend validation and authorization.
 - [ ] Add React UI or API handling.
 - [ ] Add unit and integration coverage.
+
+## Implementation Summary
+
+- Adds Spring Security OAuth2 resource-server dependencies.
+- Configures Cognito JWT issuer verification through Spring Boot properties.
+- Adds `CognitoJwtTenantResolver` for top-level `tenant_id` and fallback `custom:tenant_id` claims.
+- Updates `TenantContextFilter` to derive tenant context from authenticated JWTs.
+- Retains `X-Tenant-ID` only as a development/header fallback; JWT context remains preferred.
+- Adds UUID tenant claim unit coverage.
+- No new Maven dependency is required beyond Spring Security resource-server starters.
 
 ## Dependencies
 

@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Owner |
 
 ## User Story
@@ -24,7 +24,7 @@ Provision one Cognito user pool with web and PWA app clients.
 
 ## Acceptance Criteria
 
-- [ ] Terraform creates separate clients and exports their settings.
+- [x] Terraform creates separate web and PWA clients and exports pool/client settings.
 
 - [ ] The operation is restricted to the current authenticated tenant.
 - [ ] Invalid input returns a clear, testable error.
@@ -32,11 +32,21 @@ Provision one Cognito user pool with web and PWA app clients.
 
 ## Implementation Tasks
 
-- [ ] Create Cognito Terraform module and app clients.
+- [x] Create Cognito Terraform module and app clients.
 
 - [ ] Add backend validation and authorization.
 - [ ] Add React UI or API handling.
 - [ ] Add unit and integration coverage.
+
+## Implementation Summary
+
+- Adds a reusable Terraform Cognito module.
+- Creates one Cognito User Pool per environment.
+- Adds separate web and PWA OAuth app clients.
+- Adds email, tenant_id, and role-compatible user configuration.
+- Exports user pool ID, issuer URL, web client ID, PWA client ID, and app client map.
+- Adds dev environment Terraform composition.
+- No Maven/POM dependency is required.
 
 ## Dependencies
 

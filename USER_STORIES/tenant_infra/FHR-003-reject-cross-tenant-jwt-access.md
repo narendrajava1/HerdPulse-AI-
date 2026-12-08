@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Super Admin |
 
 ## User Story
@@ -24,19 +24,27 @@ Prevent a user with Tenant A access from reading Tenant B.
 
 ## Acceptance Criteria
 
-- [ ] Cross-tenant requests return 403.
+- [x] Cross-tenant requests return 403.
 
-- [ ] The operation is restricted to the current authenticated tenant.
-- [ ] Invalid input returns a clear, testable error.
-- [ ] Successful changes create an auditable record where applicable.
+- [x] The operation is restricted to the current authenticated tenant.
+- [x] Invalid tenant claims and headers return clear 400/403 errors.
+- [x] Cross-tenant attempts raise a dedicated exception.
 
 ## Implementation Tasks
 
-- [ ] Add tenant membership and mismatch checks.
+- [x] Add tenant mismatch checks.
 
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [x] Add backend tenant access guard.
+- [ ] Add React API handling.
+- [x] Add unit and integration coverage.
+
+## Implementation Summary
+
+- Adds `TenantAccessGuard` for JWT/requested tenant comparison.
+- Adds `CrossTenantAccessException` for auditably identifiable cross-tenant attempts.
+- Updates `TenantContextFilter` to reject missing tenant claims and mismatched `X-Tenant-ID` headers with 403.
+- Keeps malformed tenant header handling as 400.
+- No Maven/POM dependency is required.
 
 ## Dependencies
 
