@@ -1,5 +1,8 @@
 # HerdPulse API
 
+For the full local stack (PostgreSQL, Redis, Redpanda, identity, API, web), see
+[`../LOCAL_DEVELOPMENT.md`](../LOCAL_DEVELOPMENT.md).
+
 ## Database setup
 
 ```bash

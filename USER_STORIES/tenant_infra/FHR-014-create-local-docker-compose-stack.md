@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Farm Worker |
 
 ## User Story
@@ -24,7 +24,7 @@ Start core services with one Compose command.
 
 ## Acceptance Criteria
 
-- [ ] PostgreSQL, Redis, Kafka, API, and web start locally.
+- [x] PostgreSQL, Redis, Kafka, API, and web start locally.
 
 - [ ] The operation is restricted to the current authenticated tenant.
 - [ ] Invalid input returns a clear, testable error.
@@ -32,11 +32,11 @@ Start core services with one Compose command.
 
 ## Implementation Tasks
 
-- [ ] Create compose files and health checks.
+- [x] Create compose files and health checks.
 
-- [ ] Add backend validation and authorization.
-- [ ] Add React UI or API handling.
-- [ ] Add unit and integration coverage.
+- [ ] Add backend validation and authorization (application-owned; no tenant endpoint is introduced by this infra story).
+- [ ] Add React UI or API handling (not applicable; the repository has no frontend. A placeholder nginx web container proxies the API).
+- [x] Add unit and integration coverage (Compose config validation and local stack smoke checks).
 
 ## Dependencies
 
@@ -57,3 +57,24 @@ Start core services with one Compose command.
 - [ ] Tenant isolation is verified.
 - [ ] Audit behavior and error handling are verified.
 - [ ] UI is responsive and accessible where applicable.
+
+
+## Implementation Summary
+
+Extended the root `docker-compose.yml` into the full local stack: PostgreSQL 16,
+Redis 7, Redpanda (Kafka-compatible), an OIDC identity service, the Spring Boot
+API, and an nginx web container. Every service declares a health check, and
+startup ordering is enforced with `depends_on` health conditions.
+
+Added a multi-stage API image health probe (`curl` in the runtime image), a local
+Spring profile that validates JWTs against the local identity JWKS, and a minimal
+static web container that proxies `/api/` and `/actuator/` to the API. Documented
+the stack in `LOCAL_DEVELOPMENT.md`.
+
+Cognito is an AWS-managed service and LocalStack's Cognito API requires a paid
+license, so the local identity service is Keycloak configured to emit the same
+`tenant_id` and `role` claims the backend consumes. The realm is imported from
+`infra/local/keycloak/realm-herdpulse.json`. Seeded role identities are delivered
+by FHR-015.
+
+No Maven dependency changed: this story starts infrastructure services only.
