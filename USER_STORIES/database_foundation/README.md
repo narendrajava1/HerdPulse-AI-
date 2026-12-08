@@ -1,6 +1,6 @@
 # HerdPulse AI — Database Foundation Stories
 
-This epic contains **49** small database setup and schema stories.
+This epic contains **50** small database setup and schema stories.
 
 ## Stories
 
@@ -53,6 +53,7 @@ This epic contains **49** small database setup and schema stories.
 - [`FHR-163-create-database-seed-scripts.md`](./FHR-163-create-database-seed-scripts.md) — Create database seed scripts
 - [`FHR-164-create-database-backup-policy.md`](./FHR-164-create-database-backup-policy.md) — Create database backup policy
 - [`FHR-165-create-schema-health-check.md`](./FHR-165-create-schema-health-check.md) — Create schema health check
+- [`FHR-166-create-table-and-column-descriptions.md`](./FHR-166-create-table-and-column-descriptions.md) — Create table and column descriptions
 
 ## Key Database Areas
 
@@ -64,3 +65,4 @@ This epic contains **49** small database setup and schema stories.
 - Finance and customer/supplier tables
 - Notifications, AI predictions, and offline sync tables
 - Audit logging, RLS, indexes, partitioning, and backups
+- PostgreSQL table and column descriptions and data-dictionary documentation
