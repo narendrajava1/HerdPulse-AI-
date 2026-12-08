@@ -1,6 +1,6 @@
 # HerdPulse AI — User Stories
 
-This folder contains **165** small, implementation-ready user stories generated from `FEAHERD000IMPLEMENTATION_PLAN.md`.
+This folder contains **166** small, implementation-ready user stories generated from `FEAHERD000IMPLEMENTATION_PLAN.md`.
 
 ## How to Use
 
@@ -24,7 +24,7 @@ This folder contains **165** small, implementation-ready user stories generated 
 - [Frontend Offline](./frontend_offline/) — 12 stories
 - [Ai](./ai/) — 7 stories
 - [Qa Devops](./qa_devops/) — 11 stories
-- [Database Foundation](./database_foundation/) — 49 stories
+- [Database Foundation](./database_foundation/) — 50 stories
 
 ## Story Index
 
@@ -200,3 +200,4 @@ This folder contains **165** small, implementation-ready user stories generated 
 | FHR-163 | Database Foundation | Create database seed scripts | Must have | [`FHR-163-create-database-seed-scripts.md`](./database_foundation/FHR-163-create-database-seed-scripts.md) |
 | FHR-164 | Database Foundation | Create database backup policy | Must have | [`FHR-164-create-database-backup-policy.md`](./database_foundation/FHR-164-create-database-backup-policy.md) |
 | FHR-165 | Database Foundation | Create schema health check | Must have | [`FHR-165-create-schema-health-check.md`](./database_foundation/FHR-165-create-schema-health-check.md) |
+| FHR-166 | Database Foundation | Create table and column descriptions | Must have | [`FHR-166-create-table-and-column-descriptions.md`](./database_foundation/FHR-166-create-table-and-column-descriptions.md) |

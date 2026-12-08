@@ -130,7 +130,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    DB_GATE[Database Gate<br/>FHR-117 through FHR-165] --> LIVESTOCK[Livestock / FHR-016 to FHR-030]
+    DB_GATE[Database Gate<br/>FHR-117 through FHR-166] --> LIVESTOCK[Livestock / FHR-016 to FHR-030]
     DB_GATE --> HEALTH[Health / FHR-031 to FHR-041]
     DB_GATE --> MILK[Milk / FHR-042 to FHR-055]
     DB_GATE --> MEAT[Meat / FHR-056 to FHR-063]
@@ -186,7 +186,7 @@ flowchart TD
 ```text
 FHR-007 -> FHR-008 -> FHR-009 / FHR-010 / FHR-011 / FHR-012 / FHR-013
 FHR-004 -> FHR-005 -> FHR-002 -> FHR-003
-FHR-117 -> FHR-118 -> FHR-126 -> FHR-160 -> FHR-165
+FHR-117 -> FHR-118 -> FHR-126 -> FHR-160 -> FHR-165 -> FHR-166
 ```
 
 Gate: no tenant application API or dashboard starts until identity, RDS, RLS, and JWT gates pass.
@@ -284,7 +284,7 @@ FHR-106 / FHR-107 / FHR-108 / FHR-109
 | React and offline | FHR-087 to FHR-098 | Dashboard, PWA, synchronization, and visualization |
 | AI | FHR-099 to FHR-105 | Forecasting, optimization, anomaly, and assistant |
 | QA and DevOps | FHR-106 to FHR-116 | Testing, load, backup, monitoring, and release |
-| Database foundation | FHR-117 to FHR-165 | Tables, RLS, indexes, migrations, seeds, and backups |
+| Database foundation | FHR-117 to FHR-166 | Tables, RLS, indexes, migrations, seeds, backups, and data-dictionary descriptions |
 
 ---
 
@@ -316,7 +316,7 @@ The following groups may proceed simultaneously after their prerequisites pass.
 - [ ] FHR-004 and FHR-005 Cognito is configured.
 - [ ] FHR-010 RDS is private and encrypted.
 - [ ] FHR-014 Docker Compose reaches local parity.
-- [ ] FHR-117 Flyway migration tooling and FHR-165 schema checks pass.
+- [ ] FHR-117 Flyway migration tooling, FHR-165 schema checks, and FHR-166 data-dictionary coverage pass.
 
 ### Core Domain Gate
 
