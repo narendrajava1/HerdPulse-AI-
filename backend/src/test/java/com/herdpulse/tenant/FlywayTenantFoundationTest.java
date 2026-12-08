@@ -70,14 +70,14 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
-                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions')",
+                        + "where table_schema = 'public' and table_name in ('tenants', 'tenant_settings', 'users', 'roles', 'permissions', 'role_permissions')",
                 Integer.class);
 
-        assertThat(tableCount).isEqualTo(5);
+        assertThat(tableCount).isEqualTo(6);
     }
 
     @Test
@@ -323,4 +323,27 @@ class FlywayTenantFoundationTest {
 
         assertThat(visible).isEqualTo(1);
     }
+
+    @Test
+    void validatesFhr125RolePermissions() {
+        Integer tenantColumnCount = jdbc.queryForObject(
+                "select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'role_permissions' and column_name = 'tenant_id'",
+                Integer.class);
+        assertThat(tenantColumnCount).isEqualTo(1);
+
+        Boolean rlsEnabled = jdbc.queryForObject(
+                "select relrowsecurity from pg_class where oid = 'role_permissions'::regclass", Boolean.class);
+        assertThat(rlsEnabled).isTrue();
+
+        Integer policyCount = jdbc.queryForObject(
+                "select count(*) from pg_policies where schemaname = 'public' and tablename = 'role_permissions'",
+                Integer.class);
+        assertThat(policyCount).isGreaterThanOrEqualTo(1);
+
+        Integer tenantIndexCount = jdbc.queryForObject(
+                "select count(*) from pg_indexes where schemaname = 'public' and tablename = 'role_permissions' and indexdef like '%(tenant_id%'",
+                Integer.class);
+        assertThat(tenantIndexCount).isGreaterThanOrEqualTo(1);
+    }
+
 }
