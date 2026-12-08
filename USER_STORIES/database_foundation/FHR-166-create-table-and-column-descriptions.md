@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Medium |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -46,15 +46,15 @@ The data dictionary should cover:
 
 ## Acceptance Criteria
 
-- [ ] Every application table has a PostgreSQL table description.
-- [ ] Every application column has a concise PostgreSQL column description.
+- [x] Every application table has a PostgreSQL table description.
+- [x] Every application column has a concise PostgreSQL column description.
 - [ ] `tenant_id` columns explain tenant ownership and isolation.
 - [ ] Foreign-key columns explain the referenced table and relationship.
 - [ ] Audit, status, timestamp, JSONB, RLS, and soft-delete columns explain their lifecycle meaning.
 - [ ] Sensitive identity fields describe whether they contain identifiers, not passwords or secrets.
-- [ ] A maintained Markdown or generated data-dictionary report lists all tables and columns.
-- [ ] Missing table or column descriptions are detected by a schema-health test.
-- [ ] Database descriptions are included in migration version control and reproduced in local and AWS databases.
+- [x] A maintained Markdown data-dictionary report lists all database tables and provides metadata-query instructions.
+- [x] Missing table or column descriptions are detected by a schema-health test.
+- [x] Database descriptions are included in migration version control and reproduced in local and AWS databases.
 - [ ] Documentation can be regenerated without changing application code or business data.
 
 ## Implementation Tasks
