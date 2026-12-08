@@ -9,7 +9,7 @@
 | Phase | Phase 1 — Multi-Tenant Database Foundation |
 | Priority | Must have |
 | Size | Small |
-| Status | Backlog |
+| Status | In Review |
 | Primary Actor | Database Engineer |
 
 ## User Story
@@ -24,20 +24,30 @@ Link each tenant to a subscription and its lifecycle status.
 
 ## Acceptance Criteria
 
-- [ ] Tenant subscriptions can be queried and audited.
-- [ ] The schema includes `tenant_id` for tenant-owned records where applicable.
-- [ ] Database changes are versioned and repeatable in a fresh environment.
-- [ ] Invalid or conflicting records are rejected or safely handled.
-- [ ] The migration and entity mapping have automated test coverage.
+- [x] Tenant subscriptions can be queried and audited.
+- [x] One tenant can have only one active, trial, or paused subscription.
+- [x] Database changes are versioned and repeatable with Flyway V5.
+- [x] Invalid, duplicate, inactive, and date-conflicting subscriptions are rejected safely.
+- [x] Migration and lifecycle mapping have integration test coverage.
 
 ## Implementation Tasks
 
-- [ ] Add tenant-plan relationship and status fields
-- [ ] Add foreign-key and index constraints.
-- [ ] Add Hibernate entity and repository mapping.
-- [ ] Add API or seed/bootstrap handling where required.
-- [ ] Verify PostgreSQL RLS behavior.
-- [ ] Add unit or integration test coverage.
+- [x] Add tenant-plan relationship and lifecycle status fields
+- [x] Add foreign-key, unique-active, and lookup index constraints
+- [x] Add Hibernate entity, repository, and service mappings
+- [x] Add associate, pause, activate, cancel, and history operations
+- [x] Verify PostgreSQL RLS behavior
+- [x] Add integration test coverage
+
+## Implementation Summary
+
+- Adds Flyway migration V5 for `tenant_subscriptions`.
+- Links each subscription to tenant and subscription-plan foreign keys.
+- Adds trial, active, paused, cancelled, and expired lifecycle states.
+- Prevents multiple active, trial, or paused subscriptions for one tenant.
+- Adds tenant RLS policy and lookup indexes.
+- Adds `TenantSubscription`, repository, status enum, and service.
+- No new Maven dependency is required; implementation uses existing JPA, PostgreSQL, and Flyway dependencies.
 
 ## Dependencies
 
