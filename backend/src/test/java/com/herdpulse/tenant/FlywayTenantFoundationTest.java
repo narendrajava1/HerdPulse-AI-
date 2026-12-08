@@ -70,7 +70,7 @@ class FlywayTenantFoundationTest {
 
     @Test
     void appliesFlywayMigrationAndCreatesTenantFoundation() {
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("48");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("49");
 
         Integer tableCount = jdbc.queryForObject(
                 "select count(*) from information_schema.tables "
@@ -862,6 +862,23 @@ class FlywayTenantFoundationTest {
                 "select count(*) from database_backup_policy where active = true",
                 Integer.class);
         assertThat(policyCount).isGreaterThanOrEqualTo(1);
+    }
+
+
+    @Test
+    void validatesFhr165SchemaHealthFunction() {
+        Integer tenantTables = jdbc.queryForObject(
+                "select (herdpulse_schema_health()->>'tenant_tables')::integer",
+                Integer.class);
+        Integer rlsTables = jdbc.queryForObject(
+                "select (herdpulse_schema_health()->>'tenant_tables_with_rls')::integer",
+                Integer.class);
+        String flywayVersion = jdbc.queryForObject(
+                "select herdpulse_schema_health()->>'flyway_current_version'",
+                String.class);
+        assertThat(tenantTables).isGreaterThanOrEqualTo(1);
+        assertThat(rlsTables).isGreaterThanOrEqualTo(1);
+        assertThat(flywayVersion).isEqualTo("49");
     }
 
 }
